@@ -1,0 +1,2146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#4656c9">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <title>たまぽけ Swiss Manager - v4.4 Standalone</title>
+  <style>
+    :root {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:#202637; background:#f3f5fb;
+      --brand:#4656c9; --brand-dark:#3543a8; --brand2:#eef0ff; --line:#d9deea; --danger:#c2414b;
+      --muted:#687086; --ok:#168454; --win:#168454; --win-bg:#e9f8f0; --loss:#8c96aa; --loss-bg:#f1f3f7;
+      --reported:#2f6fd6; --reported-bg:#eaf2ff; --pending:#c4770b; --pending-bg:#fff4d9;
+      --draw:#7555c7; --draw-bg:#f1edff; --double-loss:#bd4650; --double-loss-bg:#fff0f1;
+      --card:#fff; --shadow:0 2px 12px #27325b14;
+    }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; background:#f3f5fb; }
+    body.shared-mode #registrationView > .card:first-child { display:none; }
+    .mode-back { min-height:38px; padding:6px 10px; font-size:12px; background:#fff; color:var(--brand-dark); }
+    .shared-roster-notice { background:#e9f8f0; color:#11653f; border-radius:10px; padding:11px 12px; margin-bottom:12px; font-size:13px; font-weight:700; }
+    button,input,textarea,select { font:inherit; }
+    button { min-height:46px; border:0; border-radius:10px; padding:10px 14px; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.42; cursor:not-allowed; }
+    .primary { background:var(--brand); color:white; }
+    .secondary { background:var(--brand2); color:var(--brand-dark); }
+    .ghost { background:#f7f8fc; color:#3e4659; border:1px solid var(--line); }
+    .danger { color:var(--danger); background:#fff1f0; }
+    .auto-round-box { min-height:46px; display:flex; align-items:center; justify-content:space-between; gap:8px; border:1px solid #c9d2cf; border-radius:10px; padding:9px 11px; background:#f7f8fc; }
+    .auto-round-box strong { color:var(--brand); font-size:16px; white-space:nowrap; }
+    .auto-round-preview { margin:10px 0 0; padding:9px 11px; border-radius:10px; background:var(--brand2); color:var(--brand-dark); font-size:13px; font-weight:750; }
+    .decision-main { display:grid; gap:8px; }
+    .decision-main > .primary { width:100%; }
+    .sub-action-wrap { display:flex; justify-content:flex-end; margin-top:10px; }
+    .sub-action { min-height:36px; padding:7px 11px; font-size:12px; font-weight:750; border-radius:8px; flex:0 0 auto; }
+    .app { max-width:980px; margin:auto; padding-bottom:88px; }
+    header { position:sticky; top:0; z-index:20; background:var(--brand); color:white; padding:12px 16px; box-shadow:var(--shadow); }
+    .header-row { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    h1 { font-size:19px; margin:0; }
+    .subtitle { opacity:.84; font-size:12px; margin-top:2px; }
+    main { padding:14px; }
+    .card { background:var(--card); border-radius:14px; padding:16px; margin-bottom:12px; box-shadow:var(--shadow); }
+    h2 { font-size:18px; margin:0 0 12px; }
+    h3 { font-size:15px; margin:0 0 10px; }
+    .grid { display:grid; gap:10px; }
+    .grid.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .field { display:grid; gap:6px; }
+    label { font-size:13px; font-weight:700; color:#45524f; }
+    input,textarea,select { width:100%; min-height:46px; border:1px solid #c9d2cf; border-radius:10px; padding:10px 11px; background:white; }
+    textarea { min-height:130px; resize:vertical; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .actions > button { flex:1; min-width:120px; }
+    .muted { color:var(--muted); font-size:13px; }
+    .notice { padding:11px 12px; border-radius:10px; margin-bottom:12px; font-size:14px; }
+    .notice.ok { background:var(--win-bg); color:#11653f; }
+    .notice.warn { background:var(--pending-bg); color:#855005; }
+    .notice.error { background:#fff0ef; color:#852d27; }
+    .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .stat { padding:12px 8px; background:#f7f8fc; border-radius:11px; text-align:center; }
+    .stat b { display:block; font-size:22px; }
+    .stat span { display:block; margin-top:2px; font-size:11px; color:var(--muted); }
+    .list { display:grid; gap:8px; }
+    .player-row,.match-row { border:1px solid var(--line); border-radius:11px; padding:11px; background:#fff; }
+    .player-row { display:grid; grid-template-columns:42px minmax(0,1fr) auto; gap:8px; align-items:center; }
+    .number { font-weight:800; color:var(--brand); }
+    .name { font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .status-chip { font-size:11px; padding:4px 7px; border-radius:999px; background:#f0f2f8; color:#596276; }
+    .match-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .table-no { font-size:18px; font-weight:900; color:var(--brand); }
+    .reported { font-size:12px; font-weight:800; color:var(--reported); }
+    .unreported { font-size:12px; font-weight:800; color:var(--pending); }
+    .versus { display:grid; grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr); gap:4px; align-items:center; margin-bottom:10px; }
+    .competitor { min-width:0; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .competitor.right { text-align:right; }
+    .vs { text-align:center; color:#87918e; font-size:12px; }
+    .result-buttons { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+    .result-buttons button { min-height:50px; padding:8px; font-size:13px; }
+    .result-buttons .wide { grid-column:1/-1; }
+    .result-selected { outline:3px solid #aeb8ff; }
+    .result-card { border-left:5px solid var(--line); transition:.15s ease; }
+    .result-card.state-reported { border-left-color:var(--reported); }
+    .result-card.state-pending { border-left-color:var(--pending); background:#fffdfa; }
+    .result-card.state-bye { border-left-color:var(--win); }
+    .result-status-chip { display:inline-flex; align-items:center; justify-content:center; min-height:26px; padding:4px 9px; border-radius:999px; font-size:11px; font-weight:900; white-space:nowrap; }
+    .result-status-chip.reported { color:#245cae; background:var(--reported-bg); }
+    .result-status-chip.pending { color:#925808; background:var(--pending-bg); }
+    .result-status-chip.bye { color:#11653f; background:var(--win-bg); }
+    .result-status-chip.draw { color:#5f42aa; background:var(--draw-bg); }
+    .result-status-chip.double-loss { color:#963640; background:var(--double-loss-bg); }
+    .result-players { display:grid; gap:6px; margin:2px 0 11px; }
+    .result-player { min-height:48px; display:grid; grid-template-columns:52px minmax(0,1fr) auto; gap:8px; align-items:center; border:1px solid var(--line); border-radius:10px; padding:8px 10px; background:#fff; }
+    .result-player .result-mark { font-size:11px; font-weight:900; text-align:center; border-radius:7px; padding:5px 4px; background:#f0f2f8; color:#677087; }
+    .result-player .result-name { min-width:0; font-weight:850; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+    .result-player .result-no { font-size:11px; color:var(--muted); white-space:nowrap; }
+    .result-player.winner { border-color:#a8dfc1; background:var(--win-bg); box-shadow:inset 4px 0 0 var(--win); }
+    .result-player.winner .result-mark { background:var(--win); color:#fff; }
+    .result-player.winner .result-name { color:#105f3a; }
+    .result-player.loser { background:var(--loss-bg); border-color:#dfe3ea; opacity:.58; }
+    .result-player.loser .result-mark { background:#d8dde6; color:#6f798d; }
+    .result-player.draw { background:var(--draw-bg); border-color:#d9cff7; }
+    .result-player.draw .result-mark { background:var(--draw); color:#fff; }
+    .result-player.double-loss { background:var(--double-loss-bg); border-color:#f0c7cb; opacity:.76; }
+    .result-player.double-loss .result-mark { background:var(--double-loss); color:#fff; }
+    .result-player.pending .result-mark { background:var(--pending-bg); color:#925808; }
+    .result-round-note { margin-top:8px; color:var(--muted); font-size:12px; }
+    .result-history-label { font-size:12px; font-weight:800; color:var(--muted); }
+    .result-buttons .win-button.result-selected { background:var(--win); color:#fff; outline-color:#91d1ae; }
+    .result-buttons .draw-button.result-selected { background:var(--draw); color:#fff; outline-color:#c5b7ee; }
+    .result-buttons .loss-button.result-selected { background:var(--double-loss); color:#fff; outline-color:#edb3b9; }
+
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th,td { padding:9px 6px; border-bottom:1px solid var(--line); text-align:left; }
+    th { color:#606a80; font-size:12px; background:#f7f8fc; }
+    .table-wrap { overflow:auto; }
+    .bottom-nav { position:fixed; left:0; right:0; bottom:0; z-index:30; background:white; border-top:1px solid var(--line); display:grid; grid-template-columns:repeat(5,1fr); padding:5px max(5px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px, env(safe-area-inset-left)); }
+    .nav-btn { background:white; color:#65706d; border-radius:8px; min-height:54px; font-size:11px; padding:4px; }
+    .nav-btn b { display:block; font-size:19px; line-height:22px; }
+    .nav-btn.active { color:var(--brand); background:#eef0ff; }
+    .hidden { display:none !important; }
+    .empty { text-align:center; padding:28px 10px; color:var(--muted); }
+    .round-banner { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .round-banner strong { font-size:21px; }
+    .progress { height:8px; border-radius:999px; background:#e6e9f2; overflow:hidden; margin-top:10px; }
+    .progress > div { height:100%; background:var(--brand); }
+    .public-pairing-wrap { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:white; }
+    .public-pairing-head,.public-pairing-row { display:grid; grid-template-columns:40px 34px minmax(0,1.25fr) minmax(0,1.25fr) 44px 48px 50px 58px; align-items:stretch; }
+    .public-pairing-head { min-height:44px; background:#f0f2f8; color:#566078; font-size:10px; font-weight:850; line-height:1.05; }
+    .public-pairing-row { min-height:46px; border-top:1px solid var(--line); font-size:12px; }
+    .public-pairing-head > div,.public-pairing-row > div { padding:5px 4px; min-width:0; display:flex; align-items:center; }
+    .public-pairing-head > div { justify-content:center; text-align:center; }
+    .public-pairing-row .public-table { font-size:16px; font-weight:900; color:var(--brand); justify-content:center; text-align:center; }
+    .public-pairing-row .public-no { justify-content:center; text-align:center; color:#5f687d; font-weight:700; }
+    .public-pairing-row .public-name,.public-pairing-row .public-opponent { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:750; display:block; align-content:center; }
+    .public-pairing-row .public-opponent { color:#3c4354; }
+    .public-pairing-row .public-metric { justify-content:center; text-align:center; font-variant-numeric:tabular-nums; font-size:11px; white-space:nowrap; }
+    .public-pairing-row .public-metric.strong { font-weight:800; color:#353d50; }
+    .public-pairing-row.table-start { border-top:3px solid #aeb5c8; }
+    .public-pairing-row.table-second { border-top:1px dashed #ccd1de; }
+    .public-pairing-row.table-band { background:#f8f9fd; }
+    .public-pairing-row.bye { background:#f8f9fd; border-top:3px solid #aeb5c8; }
+    .public-pairing-note { margin:0 0 10px; color:var(--muted); font-size:13px; }
+    .pairing-title-row { display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:12px; }
+    .pairing-title-row h2 { margin-bottom:2px; }
+    .round-state { font-size:12px; font-weight:700; color:var(--brand); }
+    .round-tabs { display:flex; gap:7px; overflow-x:auto; padding:2px 0 10px; margin-bottom:10px; scrollbar-width:thin; }
+    .round-tab { flex:0 0 auto; min-width:72px; min-height:42px; padding:8px 12px; border-radius:8px; border:1px solid var(--line); background:#f7f8fc; color:#5b6479; }
+    .round-tab.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+    .pairing-tools { background:#f7f8fc; border:1px solid var(--line); border-radius:10px; padding:11px; margin-bottom:12px; }
+    .pairing-tools label { display:block; margin-bottom:6px; }
+    .search-row { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:7px; }
+    .search-row button { min-width:70px; padding-left:10px; padding-right:10px; }
+    .search-status { min-height:20px; margin-top:7px; font-size:12px; color:var(--muted); }
+    .search-status.found { color:var(--ok); font-weight:700; }
+    .search-status.not-found { color:var(--danger); font-weight:700; }
+    .public-pairing-row.matched { background:#eef0ff; box-shadow:inset 5px 0 0 var(--brand); }
+    .public-pairing-row.matched .public-name { color:#3543a8; }
+    .print-only { display:none; }
+    .header-actions { display:flex; align-items:center; gap:7px; }
+    .save-state { font-size:11px; padding:4px 7px; border-radius:999px; background:#ffffff20; color:#fff; white-space:nowrap; }
+    .save-state.saving { background:#fff2b52b; }
+    .save-state.error { background:#ff8a7a3b; }
+    .snapshot-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:10px 0; border-bottom:1px solid var(--line); }
+    .snapshot-row:last-child { border-bottom:0; }
+    .snapshot-title { font-weight:700; }
+    .snapshot-time { font-size:12px; color:var(--muted); margin-top:2px; }
+    .data-status { display:grid; gap:5px; background:#f7f8fc; border-radius:10px; padding:11px; margin-bottom:12px; }
+    .data-status b { color:var(--brand); }
+    .pairing-print-title { margin-bottom:12px; }
+    .pairing-print-title h1 { color:#111; font-size:20px; margin:0 0 4px; }
+    .pairing-print-title div { font-size:13px; }
+    @media (min-width:720px) {
+      main { padding:20px; }
+      .result-list { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+      .result-list .match-row { margin:0; }
+    }
+    @media (max-width:420px) {
+      #pairingsView .card { padding-left:8px; padding-right:8px; }
+      .public-pairing-head,.public-pairing-row { grid-template-columns:28px 26px minmax(0,1.2fr) minmax(0,1.2fr) 30px 34px 36px 42px; }
+      .public-pairing-head > div,.public-pairing-row > div { padding-left:2px; padding-right:2px; }
+      .public-pairing-head { font-size:8.5px; min-height:42px; }
+      .public-pairing-row { font-size:10.5px; min-height:44px; }
+      .public-pairing-row .public-table { font-size:14px; }
+      .public-pairing-row .public-metric { font-size:9.5px; }
+      .search-row { grid-template-columns:minmax(0,1fr) 66px; }
+      .search-row #pairingClearBtn { grid-column:1/-1; min-height:40px; }
+    }
+    @media print {
+      @page { size:A4 portrait; margin:10mm; }
+      body { background:#fff; }
+      header,.bottom-nav,#message,.no-print { display:none !important; }
+      .app { max-width:none; padding:0; }
+      main { padding:0; }
+      main > section { display:none !important; }
+      #pairingsView { display:block !important; }
+      #pairingsView .card { box-shadow:none; padding:0; margin:0; border-radius:0; }
+      #pairingsView .pairing-title-row,#pairingsView > .card > .public-pairing-note { display:none !important; }
+      .print-only { display:block !important; }
+      .public-pairing-wrap { border:1px solid #999; border-radius:0; }
+      .public-pairing-head { background:#eee !important; color:#111; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .public-pairing-row { min-height:42px; font-size:11px; break-inside:avoid; }
+      .public-pairing-head { min-height:30px; font-size:10px; }
+      .public-pairing-row .public-table { font-size:14px; color:#111; }
+      .public-pairing-row.matched { background:#fff; box-shadow:none; }
+      .public-pairing-row.table-band { background:#f7f7f7 !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+      .public-pairing-row.table-start,.public-pairing-row.bye { border-top:2px solid #777; }
+      .public-pairing-row.table-second { border-top:1px solid #bbb; }
+      .public-pairing-head > div,.public-pairing-row > div { padding:3px 5px; }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="header-row">
+      <div><h1 id="appTitle">たまぽけ Swiss Manager</h1><div class="subtitle" id="headerSub">大会運営</div></div>
+      <div class="header-actions">
+        <span id="saveState" class="save-state">保存準備中</span>
+        <button id="dataProtectionBtn" class="secondary hidden" style="min-height:38px;padding:6px 10px;font-size:12px">保存</button>
+        <button id="newTournamentBtn" class="secondary" style="min-height:38px;padding:6px 10px;font-size:12px">新規大会</button>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div id="message"></div>
+
+    <section id="setupView">
+      <div class="card">
+        <h2>大会を作成</h2>
+        <div class="grid two">
+          <div class="field"><label>大会名</label><input id="tName" value="たまぽけ"></div>
+          <div class="field"><label>開催日</label><input id="tDate" type="date"></div>
+          <div class="field"><label>規定回戦数</label><div class="auto-round-box"><span>参加人数で自動判定</span><strong>自動</strong></div></div>
+        </div>
+        <div class="actions" style="margin-top:14px"><button id="createTournamentBtn" class="primary">大会を作成</button></div>
+      </div>
+    </section>
+
+    <section id="registrationView" class="hidden">
+      <div class="card">
+        <h2>参加者受付</h2>
+        <div class="grid two">
+          <div class="field"><label>名前</label><input id="playerName" autocomplete="off" placeholder="参加者名"></div>
+          <div class="field"><label>よみ（任意）</label><input id="playerReading" autocomplete="off" placeholder="検索用"></div>
+        </div>
+        <div class="actions" style="margin-top:10px"><button id="addPlayerBtn" class="primary">1名追加</button><button id="bulkToggleBtn" class="ghost">まとめて追加</button></div>
+        <div id="bulkBox" class="hidden" style="margin-top:12px"><div class="field"><label>1行に1名</label><textarea id="bulkNames" placeholder="さくら\nひなた\nあおい"></textarea></div><div class="actions" style="margin-top:8px"><button id="bulkAddBtn" class="secondary">入力した全員を追加</button></div></div>
+      </div>
+      <div class="card">
+        <div class="round-banner"><h2 style="margin:0">参加者 <span id="regCount">0</span>名</h2><button id="startRound1Btn" class="primary">第1回戦を作成</button></div>
+        <div id="autoRoundsPreview" class="auto-round-preview">2名以上登録すると規定回戦数を自動表示します。</div>
+        <p class="muted">大会開始後は参加者の追加・削除はできません。欠席・ドロップで調整します。</p>
+        <div id="registrationPlayers" class="list"></div>
+      </div>
+    </section>
+
+    <section id="dashboardView" class="hidden">
+      <div id="roundCard" class="card"></div>
+      <div id="dashboardActions" class="card"></div>
+    </section>
+
+    <section id="pairingsView" class="hidden">
+      <div class="card">
+        <div class="pairing-title-row">
+          <div><h2>対戦組み合わせ</h2><div id="pairingRoundState" class="round-state"></div></div>
+          <button id="printPairingsBtn" class="ghost no-print" style="min-height:40px;padding:7px 11px">印刷</button>
+        </div>
+        <div id="pairingRoundTabs" class="round-tabs no-print"></div>
+        <div class="pairing-tools no-print">
+          <label for="pairingSearch">名前または参加者No.で検索</label>
+          <div class="search-row">
+            <input id="pairingSearch" autocomplete="off" inputmode="search" placeholder="例：さくら / 12">
+            <button id="pairingSearchBtn" class="primary">検索</button>
+            <button id="pairingClearBtn" class="ghost">クリア</button>
+          </div>
+          <div id="pairingSearchStatus" class="search-status">自分の名前を検索すると該当行を強調表示します。</div>
+        </div>
+        <div id="pairingsPrintTitle" class="print-only pairing-print-title"></div>
+        <p class="public-pairing-note">自分の名前と卓番号を確認してください。</p>
+        <div id="pairingsList"></div>
+      </div>
+    </section>
+    <section id="resultsView" class="hidden">
+      <div class="card">
+        <div class="pairing-title-row">
+          <div><h2 style="margin-bottom:2px">対戦結果</h2><div id="resultRoundState" class="round-state"></div></div>
+          <button id="showUnreportedBtn" class="ghost">未報告のみ</button>
+        </div>
+        <div id="resultRoundTabs" class="round-tabs"></div>
+        <div id="resultProgress"></div>
+        <div id="resultRoundNote" class="result-round-note"></div>
+      </div>
+      <div id="resultsList" class="result-list"></div>
+      <div id="resultActionCard" class="card"><button id="completeRoundBtn" class="primary" style="width:100%">ラウンド終了</button><p id="completeHint" class="muted" style="margin-bottom:0"></p></div>
+    </section>
+    <section id="backupView" class="hidden">
+      <div class="card">
+        <div class="round-banner"><h2 style="margin:0">データ保護</h2><button id="backFromBackupBtn" class="ghost">大会に戻る</button></div>
+        <div class="data-status" style="margin-top:12px">
+          <div>自動保存：<b id="autosaveStateText">準備中</b></div>
+          <div>保存方式：<span id="storageModeText">確認中</span></div>
+          <div>最終保存：<span id="lastSavedText">—</span></div>
+        </div>
+        <div class="actions">
+          <button id="saveNowBtn" class="secondary">今すぐ保存</button>
+          <button id="downloadBackupBtn" class="primary">JSONバックアップを保存</button>
+        </div>
+      </div>
+      <div class="card">
+        <h3>JSONバックアップから復元</h3>
+        <p class="muted">復元すると現在の大会データは置き換わります。置き換え前の状態はsnapshotに保存します。</p>
+        <input id="backupFileInput" type="file" accept="application/json,.json">
+        <div class="actions" style="margin-top:8px"><button id="importBackupBtn" class="danger">選択したバックアップを復元</button></div>
+      </div>
+      <div class="card">
+        <div class="round-banner"><h3 style="margin:0">復元ポイント</h3><button id="refreshSnapshotsBtn" class="ghost" style="min-height:38px;padding:6px 10px">更新</button></div>
+        <p class="muted">重要操作の直前状態を最大20世代保持します。</p>
+        <div id="snapshotList"></div>
+      </div>
+    </section>
+
+    <section id="standingsView" class="hidden"><div class="card"><h2>順位表</h2><div id="standingsTable" class="table-wrap"></div></div></section>
+    <section id="playersView" class="hidden"><div class="card"><h2>参加者管理</h2><p class="muted">状態変更は次回戦のマッチングから反映されます。</p><div id="playersList" class="list"></div></div></section>
+  </main>
+
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button class="nav-btn" data-view="dashboard"><b>⌂</b>進行</button>
+    <button class="nav-btn" data-view="pairings"><b>▦</b>対戦</button>
+    <button class="nav-btn" data-view="results"><b>✓</b>結果</button>
+    <button class="nav-btn" data-view="standings"><b>≡</b>順位</button>
+    <button class="nav-btn" data-view="players"><b>♙</b>参加者</button>
+  </nav>
+</div>
+
+<script>
+'use strict';
+const SwissModule = (() => {
+/**
+ * たまぽけ Swiss Manager - Phase 1 matching engine
+ * No external dependencies. Browser/Node compatible ES module.
+ */
+
+const RESULT = Object.freeze({
+  A_WIN: 'A_WIN',
+  B_WIN: 'B_WIN',
+  DRAW: 'DRAW',
+  DOUBLE_LOSS: 'DOUBLE_LOSS',
+  BYE: 'BYE',
+});
+
+const PLAYER_STATUS = Object.freeze({
+  ACTIVE: 'active',
+  DROPPED: 'dropped',
+  ABSENT: 'absent',
+  DQ: 'dq',
+});
+
+class PairingError extends Error {
+  constructor(message, code = 'PAIRING_ERROR', details = {}) {
+    super(message);
+    this.name = 'PairingError';
+    this.code = code;
+    this.details = details;
+  }
+}
+
+const DEFAULT_SCORING = Object.freeze({
+  win: 3,
+  loss: 0,
+  draw: 0,
+  doubleLoss: 0,
+  bye: 3,
+});
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function makeId(prefix, serial) {
+  return `${prefix}-${String(serial).padStart(4, '0')}`;
+}
+
+function hashSeed(input) {
+  const str = String(input);
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return () => {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^= h >>> 16) >>> 0;
+  };
+}
+
+function seededRng(seed) {
+  const seedFn = hashSeed(seed);
+  let a = seedFn();
+  return () => {
+    a |= 0;
+    a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function shuffled(array, rng) {
+  const out = [...array];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function lexCompare(a, b) {
+  const n = Math.max(a.length, b.length);
+  for (let i = 0; i < n; i++) {
+    const av = a[i] ?? 0;
+    const bv = b[i] ?? 0;
+    if (av < bv) return -1;
+    if (av > bv) return 1;
+  }
+  return 0;
+}
+
+function sumVectors(a, b) {
+  return a.map((v, i) => v + (b[i] ?? 0));
+}
+
+class SwissEngine {
+  constructor(config = {}) {
+    const createdAt = nowIso();
+    this.tournament = {
+      id: config.id ?? `tournament-${Date.now()}`,
+      name: config.name ?? 'たまぽけ',
+      date: config.date ?? createdAt.slice(0, 10),
+      totalRounds: config.totalRounds ?? 6,
+      standardRounds: config.standardRounds ?? config.totalRounds ?? 6,
+      roundCountMode: config.roundCountMode ?? 'manual',
+      roundCountPlayerCount: config.roundCountPlayerCount ?? null,
+      extensionRounds: config.extensionRounds ?? 0,
+      finalized: config.finalized ?? false,
+      currentRound: 0,
+      status: 'registration',
+      scoringRule: { ...DEFAULT_SCORING, ...(config.scoringRule ?? {}) },
+      pairingRule: {
+        maxSearchNodes: config.pairingRule?.maxSearchNodes ?? 80000,
+        maxOptimizationNodesAfterFirst: config.pairingRule?.maxOptimizationNodesAfterFirst ?? 6000,
+        maxExtraDownPairs: config.pairingRule?.maxExtraDownPairs ?? 6,
+      },
+      tieBreakRule: config.tieBreakRule ?? ['matchPoints', 'omw', 'beatenOppMp', 'avgOppOmw'],
+      createdAt,
+      updatedAt: createdAt,
+    };
+    this.players = [];
+    this.rounds = [];
+    this._playerSerial = 1;
+    this._pairingSerial = 1;
+  }
+
+  addPlayer({ name, reading = '', number = null, status = PLAYER_STATUS.ACTIVE, id = null }) {
+    if (!name || !String(name).trim()) throw new Error('Player name is required.');
+    const player = {
+      id: id ?? makeId('P', this._playerSerial++),
+      number: number ?? this.players.length + 1,
+      name: String(name).trim(),
+      reading: String(reading ?? ''),
+      status,
+      matchPoints: 0,
+      wins: 0,
+      losses: 0,
+      draws: 0,
+      byeCount: 0,
+      downPairCount: 0,
+      lastDownPairRound: null,
+      opponents: [],
+      results: [],
+      omw: 0,
+      beatenOppMp: 0,
+      avgOppOmw: 0,
+    };
+    if (this.players.some(p => p.id === player.id)) throw new Error(`Duplicate player id: ${player.id}`);
+    this.players.push(player);
+    this._touch();
+    return player;
+  }
+
+  addPlayers(names) {
+    return names.map(name => this.addPlayer(typeof name === 'string' ? { name } : name));
+  }
+
+  setPlayerStatus(playerId, status) {
+    if (!Object.values(PLAYER_STATUS).includes(status)) throw new Error(`Invalid status: ${status}`);
+    const p = this.getPlayer(playerId);
+    p.status = status;
+    this._touch();
+    return p;
+  }
+
+  getPlayer(playerId) {
+    const player = this.players.find(p => p.id === playerId);
+    if (!player) throw new Error(`Unknown player: ${playerId}`);
+    return player;
+  }
+
+  getRound(roundNumber) {
+    const round = this.rounds.find(r => r.number === roundNumber);
+    if (!round) throw new Error(`Unknown round: ${roundNumber}`);
+    return round;
+  }
+
+  get activePlayers() {
+    return this.players.filter(p => p.status === PLAYER_STATUS.ACTIVE);
+  }
+
+  /** Rebuild all derived player values from recorded rounds. */
+  recalculate() {
+    for (const p of this.players) {
+      p.matchPoints = 0;
+      p.wins = 0;
+      p.losses = 0;
+      p.draws = 0;
+      p.byeCount = 0;
+      p.downPairCount = 0;
+      p.lastDownPairRound = null;
+      p.opponents = [];
+      p.results = [];
+      p.omw = 0;
+      p.beatenOppMp = 0;
+      p.avgOppOmw = 0;
+    }
+
+    const scoring = this.tournament.scoringRule;
+    for (const round of this.rounds) {
+      for (const pairing of round.pairings) {
+        if (!pairing.reported) continue;
+        const a = pairing.playerA ? this.getPlayer(pairing.playerA) : null;
+        const b = pairing.playerB ? this.getPlayer(pairing.playerB) : null;
+
+        if (pairing.result === RESULT.BYE) {
+          if (!a) continue;
+          a.byeCount += 1;
+          a.wins += 1;
+          a.matchPoints += scoring.bye;
+          a.results.push({ round: round.number, opponentId: null, result: RESULT.BYE, points: scoring.bye, isDownPair: false });
+          continue;
+        }
+        if (!a || !b) continue;
+
+        a.opponents.push(b.id);
+        b.opponents.push(a.id);
+
+        if (pairing.isDownPair) {
+          const highId = pairing.scoreAAtPairing > pairing.scoreBAtPairing ? a.id : b.id;
+          const high = highId === a.id ? a : b;
+          high.downPairCount += 1;
+          high.lastDownPairRound = round.number;
+        }
+
+        let pa = scoring.loss;
+        let pb = scoring.loss;
+        if (pairing.result === RESULT.A_WIN) {
+          a.wins += 1; b.losses += 1; pa = scoring.win; pb = scoring.loss;
+        } else if (pairing.result === RESULT.B_WIN) {
+          b.wins += 1; a.losses += 1; pa = scoring.loss; pb = scoring.win;
+        } else if (pairing.result === RESULT.DRAW) {
+          a.draws += 1; b.draws += 1; pa = scoring.draw; pb = scoring.draw;
+        } else if (pairing.result === RESULT.DOUBLE_LOSS) {
+          a.losses += 1; b.losses += 1; pa = scoring.doubleLoss; pb = scoring.doubleLoss;
+        }
+        a.matchPoints += pa;
+        b.matchPoints += pb;
+        a.results.push({ round: round.number, opponentId: b.id, result: pairing.result, points: pa, isDownPair: pairing.isDownPair && pairing.scoreAAtPairing > pairing.scoreBAtPairing });
+        b.results.push({ round: round.number, opponentId: a.id, result: pairing.result, points: pb, isDownPair: pairing.isDownPair && pairing.scoreBAtPairing > pairing.scoreAAtPairing });
+      }
+    }
+
+    // OMW% uses opponents' current match percentage, with configurable 33.33% floor omitted in Phase 1 UI.
+    for (const p of this.players) {
+      const opps = p.opponents.map(id => this.getPlayer(id));
+      const opponentPercentages = opps.map(o => {
+        const games = o.wins + o.losses + o.draws;
+        const maxPoints = games * scoring.win;
+        const raw = maxPoints > 0 ? o.matchPoints / maxPoints : 0;
+        return Math.max(1 / 3, raw);
+      });
+      p.omw = opponentPercentages.length
+        ? opponentPercentages.reduce((s, v) => s + v, 0) / opponentPercentages.length
+        : 0;
+    }
+
+    for (const p of this.players) {
+      let beatenOppMp = 0;
+      for (const r of p.results) {
+        if (!r.opponentId) continue;
+        const pairing = this.getRound(r.round).pairings.find(x =>
+          (x.playerA === p.id && x.playerB === r.opponentId) || (x.playerB === p.id && x.playerA === r.opponentId));
+        if (!pairing) continue;
+        const won = (pairing.playerA === p.id && pairing.result === RESULT.A_WIN) ||
+                    (pairing.playerB === p.id && pairing.result === RESULT.B_WIN);
+        if (won) beatenOppMp += this.getPlayer(r.opponentId).matchPoints;
+      }
+      p.beatenOppMp = beatenOppMp;
+      const opps = p.opponents.map(id => this.getPlayer(id));
+      p.avgOppOmw = opps.length ? opps.reduce((s, o) => s + o.omw, 0) / opps.length : 0;
+    }
+
+    return this.players;
+  }
+
+  standings({ activeOnly = false } = {}) {
+    this.recalculate();
+    const list = activeOnly ? this.activePlayers : [...this.players];
+    return list.sort((a, b) =>
+      b.matchPoints - a.matchPoints ||
+      b.omw - a.omw ||
+      b.beatenOppMp - a.beatenOppMp ||
+      b.avgOppOmw - a.avgOppOmw ||
+      a.number - b.number
+    ).map((p, i) => ({ ...p, rank: i + 1 }));
+  }
+
+  generatePairings({ seed = null, allowRematch = false } = {}) {
+    if (this.rounds.some(r => r.status === 'active')) {
+      throw new PairingError('進行中のラウンドがあります。先に完了してください。', 'ACTIVE_ROUND_EXISTS');
+    }
+    const roundNumber = this.rounds.length + 1;
+    if (roundNumber > this.tournament.totalRounds) {
+      throw new PairingError('設定されたラウンド数を超えています。', 'ROUND_LIMIT');
+    }
+
+    this.recalculate();
+    const standings = this.standings({ activeOnly: true });
+    if (standings.length < 2) throw new PairingError('対戦可能な参加者が2名未満です。', 'NOT_ENOUGH_PLAYERS');
+
+    const actualSeed = seed ?? `${Date.now()}-${roundNumber}-${Math.random()}`;
+    const rng = seededRng(actualSeed);
+    let working = standings.map(p => ({
+      ...this.getPlayer(p.id),
+      rank: p.rank,
+    }));
+
+    let byePlayer = null;
+    if (working.length % 2 === 1) {
+      byePlayer = this._selectBye(working, rng);
+      working = working.filter(p => p.id !== byePlayer.id);
+    }
+
+    let pairDefs;
+    let debug;
+    if (roundNumber === 1) {
+      const order = shuffled(working, rng);
+      pairDefs = [];
+      for (let i = 0; i < order.length; i += 2) {
+        pairDefs.push({ a: order[i], b: order[i + 1] });
+      }
+      debug = { method: 'round1-random', searchNodes: 0, objective: [0, 0, 0, 0, 0, 0] };
+    } else {
+      const result = this._solveSwissPairings(working, roundNumber, actualSeed, allowRematch);
+      pairDefs = result.pairs;
+      debug = result.debug;
+    }
+
+    pairDefs.sort((x, y) => {
+      const xHigh = Math.max(x.a.matchPoints, x.b.matchPoints);
+      const yHigh = Math.max(y.a.matchPoints, y.b.matchPoints);
+      const xRank = Math.min(x.a.rank, x.b.rank);
+      const yRank = Math.min(y.a.rank, y.b.rank);
+      return yHigh - xHigh || xRank - yRank;
+    });
+
+    const createdAt = nowIso();
+    const pairings = pairDefs.map((pair, index) => this._buildPairing(pair.a, pair.b, index + 1, createdAt));
+    if (byePlayer) {
+      pairings.push({
+        id: makeId('M', this._pairingSerial++),
+        table: null,
+        playerA: byePlayer.id,
+        playerB: null,
+        scoreAAtPairing: byePlayer.matchPoints,
+        scoreBAtPairing: null,
+        isDownPair: false,
+        result: RESULT.BYE,
+        reported: true,
+        createdAt,
+        updatedAt: createdAt,
+      });
+    }
+
+    const round = {
+      number: roundNumber,
+      status: 'active',
+      seed: String(actualSeed),
+      pairings,
+      debug,
+      createdAt,
+      completedAt: null,
+    };
+    this.rounds.push(round);
+    this.tournament.currentRound = roundNumber;
+    this.tournament.status = 'running';
+    this._touch();
+    this.recalculate();
+    return round;
+  }
+
+  recordResult(roundNumber, pairingId, result, { allowCompleted = false } = {}) {
+    if (![RESULT.A_WIN, RESULT.B_WIN, RESULT.DRAW, RESULT.DOUBLE_LOSS].includes(result)) {
+      throw new Error(`Invalid normal match result: ${result}`);
+    }
+    const round = this.getRound(roundNumber);
+    if (round.status !== 'active' && !allowCompleted) throw new Error('完了済みラウンドを変更するには過去結果修正を使用してください。');
+    const pairing = round.pairings.find(p => p.id === pairingId);
+    if (!pairing) throw new Error(`Unknown pairing: ${pairingId}`);
+    if (!pairing.playerB) throw new Error('BYE result cannot be overwritten.');
+    pairing.result = result;
+    pairing.reported = true;
+    pairing.updatedAt = nowIso();
+    this.recalculate();
+    this._touch();
+    return pairing;
+  }
+
+  clearResult(roundNumber, pairingId) {
+    const round = this.getRound(roundNumber);
+    if (round.status !== 'active') throw new Error('完了済みラウンドはこの画面から変更できません。');
+    const pairing = round.pairings.find(p => p.id === pairingId);
+    if (!pairing) throw new Error(`Unknown pairing: ${pairingId}`);
+    if (!pairing.playerB) throw new Error('BYE結果は取り消せません。');
+    pairing.result = null;
+    pairing.reported = false;
+    pairing.updatedAt = nowIso();
+    this.recalculate();
+    this._touch();
+    return pairing;
+  }
+
+  completeRound(roundNumber) {
+    const round = this.getRound(roundNumber);
+    const unreported = round.pairings.filter(p => !p.reported);
+    if (unreported.length) {
+      throw new PairingError(`未報告の対戦が${unreported.length}卓あります。`, 'UNREPORTED_MATCHES', {
+        pairingIds: unreported.map(p => p.id),
+      });
+    }
+    round.status = 'completed';
+    round.completedAt = nowIso();
+    if (round.number >= this.tournament.totalRounds) {
+      this.tournament.status = 'awaiting_decision';
+    } else {
+      this.tournament.status = 'running';
+    }
+    this.recalculate();
+    this._touch();
+    return round;
+  }
+
+  _selectBye(players, rng) {
+    const minBye = Math.min(...players.map(p => p.byeCount));
+    let candidates = players.filter(p => p.byeCount === minBye);
+    const minScore = Math.min(...candidates.map(p => p.matchPoints));
+    candidates = candidates.filter(p => p.matchPoints === minScore);
+    const worstRank = Math.max(...candidates.map(p => p.rank));
+    candidates = candidates.filter(p => p.rank === worstRank);
+    return candidates[Math.floor(rng() * candidates.length)];
+  }
+
+  _buildPairing(a, b, table, createdAt) {
+    return {
+      id: makeId('M', this._pairingSerial++),
+      table,
+      playerA: a.id,
+      playerB: b.id,
+      scoreAAtPairing: a.matchPoints,
+      scoreBAtPairing: b.matchPoints,
+      isDownPair: a.matchPoints !== b.matchPoints,
+      result: null,
+      reported: false,
+      createdAt,
+      updatedAt: createdAt,
+    };
+  }
+
+  _solveSwissPairings(players, roundNumber, seed, allowRematch) {
+    const byId = new Map(players.map(p => [p.id, p]));
+    const hasPlayed = (a, b) => a.opponents.includes(b.id) || b.opponents.includes(a.id);
+    const oddGroups = [...new Set(players.map(p => p.matchPoints))]
+      .map(score => players.filter(p => p.matchPoints === score).length)
+      .filter(n => n % 2 === 1).length;
+    const theoreticalMinDownPairs = oddGroups / 2;
+    const maxExtra = this.tournament.pairingRule.maxExtraDownPairs;
+    const maxNodes = this.tournament.pairingRule.maxSearchNodes;
+    const maxOptimizationNodesAfterFirst = this.tournament.pairingRule.maxOptimizationNodesAfterFirst;
+    let totalNodes = 0;
+    let bestGlobal = null;
+    let bestObjective = null;
+    let bestMaxDown = null;
+
+    // Pair cost vector: [rematch, downPair, repeatedDownPair, consecutiveDownPair, pointDiff, rankDiff]
+    const pairCost = (a, b) => {
+      const rematch = hasPlayed(a, b) ? 1 : 0;
+      const down = a.matchPoints === b.matchPoints ? 0 : 1;
+      let repeat = 0;
+      let consecutive = 0;
+      if (down) {
+        const high = a.matchPoints > b.matchPoints ? a : b;
+        repeat = high.downPairCount > 0 ? 1 : 0;
+        consecutive = high.lastDownPairRound === roundNumber - 1 ? 1 : 0;
+      }
+      return [rematch, down, repeat, consecutive, Math.abs(a.matchPoints - b.matchPoints), Math.abs(a.rank - b.rank)];
+    };
+
+    const isLegal = (a, b) => allowRematch || !hasPlayed(a, b);
+
+    // Strictly minimize down-pair count first by trying progressively larger caps.
+    for (let downCap = theoreticalMinDownPairs; downCap <= theoreticalMinDownPairs + maxExtra; downCap++) {
+      let bestAtCap = null;
+      let bestObjAtCap = null;
+      let nodesAtCap = 0;
+      let firstSolutionNode = null;
+      const rng = seededRng(`${seed}|cap:${downCap}`);
+      const jitter = new Map();
+      for (const a of players) {
+        for (const b of players) {
+          if (a.id < b.id) jitter.set(`${a.id}|${b.id}`, rng());
+        }
+      }
+
+      const recursive = (remainingIds, pairs, objective) => {
+        if (++nodesAtCap > maxNodes) return;
+        if (firstSolutionNode !== null && nodesAtCap - firstSolutionNode > maxOptimizationNodesAfterFirst) return;
+        if (objective[1] > downCap) return;
+        if (bestObjAtCap && lexCompare(objective, bestObjAtCap) > 0) return;
+        if (remainingIds.length === 0) {
+          if (firstSolutionNode === null) firstSolutionNode = nodesAtCap;
+          if (!bestObjAtCap || lexCompare(objective, bestObjAtCap) < 0) {
+            bestObjAtCap = objective;
+            bestAtCap = pairs.map(x => ({ ...x }));
+          }
+          return;
+        }
+
+        // MRV: pick the player with the fewest legal partners under this cap.
+        let chosenId = null;
+        let chosenCandidates = null;
+        for (const id of remainingIds) {
+          const a = byId.get(id);
+          const candidates = remainingIds
+            .filter(otherId => otherId !== id)
+            .map(otherId => byId.get(otherId))
+            .filter(b => isLegal(a, b))
+            .filter(b => objective[1] + pairCost(a, b)[1] <= downCap);
+          if (!chosenCandidates || candidates.length < chosenCandidates.length ||
+              (candidates.length === chosenCandidates.length && a.rank < byId.get(chosenId).rank)) {
+            chosenId = id;
+            chosenCandidates = candidates;
+          }
+          if (chosenCandidates.length === 0) break;
+        }
+        if (!chosenCandidates || chosenCandidates.length === 0) return;
+
+        const a = byId.get(chosenId);
+        chosenCandidates.sort((b1, b2) => {
+          const c1 = pairCost(a, b1);
+          const c2 = pairCost(a, b2);
+          const cmp = lexCompare(c1, c2);
+          if (cmp !== 0) return cmp;
+          const k1 = a.id < b1.id ? `${a.id}|${b1.id}` : `${b1.id}|${a.id}`;
+          const k2 = a.id < b2.id ? `${a.id}|${b2.id}` : `${b2.id}|${a.id}`;
+          return (jitter.get(k1) ?? 0) - (jitter.get(k2) ?? 0);
+        });
+
+        for (const b of chosenCandidates) {
+          const cost = pairCost(a, b);
+          const nextObjective = sumVectors(objective, cost);
+          if (bestObjAtCap && lexCompare(nextObjective, bestObjAtCap) > 0) continue;
+          const nextIds = remainingIds.filter(id => id !== a.id && id !== b.id);
+          recursive(nextIds, [...pairs, { a, b }], nextObjective);
+          if (nodesAtCap > maxNodes || (firstSolutionNode !== null && nodesAtCap - firstSolutionNode > maxOptimizationNodesAfterFirst)) break;
+        }
+      };
+
+      recursive(players.map(p => p.id), [], [0, 0, 0, 0, 0, 0]);
+      totalNodes += nodesAtCap;
+
+      if (bestAtCap) {
+        bestGlobal = bestAtCap;
+        bestObjective = bestObjAtCap;
+        bestMaxDown = downCap;
+        break; // first feasible cap is minimum down-pair count
+      }
+    }
+
+    if (!bestGlobal) {
+      if (!allowRematch) {
+        throw new PairingError('再戦なしでは組み合わせを作成できません。', 'NO_PAIRING_WITHOUT_REMATCH', {
+          round: roundNumber,
+          searchNodes: totalNodes,
+        });
+      }
+      throw new PairingError('組み合わせを作成できませんでした。', 'NO_PAIRING_SOLUTION', {
+        round: roundNumber,
+        searchNodes: totalNodes,
+      });
+    }
+
+    return {
+      pairs: bestGlobal,
+      debug: {
+        method: 'bounded-backtracking-mrv',
+        searchNodes: totalNodes,
+        theoreticalMinDownPairs,
+        selectedDownPairCap: bestMaxDown,
+        objective: bestObjective,
+        objectiveLabels: ['rematches', 'downPairs', 'repeatDownPairs', 'consecutiveDownPairs', 'pointDiffTotal', 'rankDiffTotal'],
+      },
+    };
+  }
+
+  _touch() {
+    this.tournament.updatedAt = nowIso();
+  }
+}
+
+return { SwissEngine, RESULT, PLAYER_STATUS, PairingError };
+})();
+
+const AppControllerModule = (() => {
+const { SwissEngine, RESULT, PLAYER_STATUS, PairingError } = SwissModule;
+function structuredCloneSafe(value) {
+  if (typeof structuredClone === 'function') return structuredClone(value);
+  return JSON.parse(JSON.stringify(value));
+}
+
+function nextSerial(ids, prefix) {
+  let max = 0;
+  const re = new RegExp(`^${prefix}-(\\d+)$`);
+  for (const id of ids) {
+    const m = re.exec(String(id ?? ''));
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return max + 1;
+}
+
+function standardRoundsForPlayerCount(playerCount) {
+  const n = Math.max(0, Number(playerCount) || 0);
+  if (n < 2) return 1;
+  return Math.min(10, Math.max(1, Math.ceil(Math.log2(n))));
+}
+
+function normalizeStatePayload(payload) {
+  if (!payload || typeof payload !== 'object') throw new Error('大会データが不正です。');
+  if (payload.format === 'tamapoke-swiss-backup' && payload.state) return payload.state;
+  if (payload.state && payload.state.tournament) return payload.state;
+  return payload;
+}
+
+function validateState(state) {
+  if (Number(state.schemaVersion ?? 1) !== 1) throw new Error('対応していないバックアップ形式です。');
+  if (!state.tournament || typeof state.tournament !== 'object') throw new Error('大会情報がありません。');
+  if (!Array.isArray(state.players) || !Array.isArray(state.rounds)) throw new Error('参加者または回戦データが不正です。');
+  if (!Number.isInteger(Number(state.tournament.totalRounds)) || Number(state.tournament.totalRounds) < 1) throw new Error('回戦数が不正です。');
+  const playerIds = new Set();
+  for (const p of state.players) {
+    if (!p?.id || !p?.name) throw new Error('参加者データが不正です。');
+    if (playerIds.has(p.id)) throw new Error(`参加者IDが重複しています: ${p.id}`);
+    playerIds.add(p.id);
+  }
+  let expectedRound = 1;
+  let activeRounds = 0;
+  for (const r of state.rounds) {
+    if (Number(r?.number) !== expectedRound++) throw new Error('回戦番号が連続していません。');
+    if (!Array.isArray(r.pairings)) throw new Error('マッチングデータが不正です。');
+    if (r.status === 'active') activeRounds += 1;
+    const seen = new Set();
+    for (const m of r.pairings) {
+      if (!m?.id || !m.playerA || !playerIds.has(m.playerA) || (m.playerB && !playerIds.has(m.playerB))) throw new Error('対戦データが不正です。');
+      if (seen.has(m.playerA) || (m.playerB && seen.has(m.playerB))) throw new Error(`第${r.number}回戦で参加者が重複しています。`);
+      seen.add(m.playerA); if (m.playerB) seen.add(m.playerB);
+    }
+  }
+  if (activeRounds > 1) throw new Error('進行中の回戦が複数あります。');
+}
+
+
+class TournamentController {
+  constructor() {
+    this.engine = null;
+  }
+
+  exportState() {
+    const e = this.ensureTournament();
+    return {
+      schemaVersion: 1,
+      savedAt: new Date().toISOString(),
+      tournament: structuredCloneSafe(e.tournament),
+      players: structuredCloneSafe(e.players),
+      rounds: structuredCloneSafe(e.rounds),
+    };
+  }
+
+  restoreState(payload) {
+    const state = normalizeStatePayload(payload);
+    validateState(state);
+    const t = state.tournament;
+    const e = new SwissEngine({
+      id: t.id,
+      name: t.name,
+      date: t.date,
+      totalRounds: t.totalRounds,
+      scoringRule: t.scoringRule,
+      pairingRule: t.pairingRule,
+      tieBreakRule: t.tieBreakRule,
+    });
+    e.tournament = structuredCloneSafe(t);
+    if (!Number.isInteger(Number(e.tournament.standardRounds)) || Number(e.tournament.standardRounds) < 1) {
+      e.tournament.standardRounds = Number(e.tournament.totalRounds) || 1;
+    }
+    if (!e.tournament.roundCountMode) e.tournament.roundCountMode = 'legacy';
+    if (e.tournament.roundCountPlayerCount == null) e.tournament.roundCountPlayerCount = state.players.length;
+    if (!Number.isInteger(Number(e.tournament.extensionRounds)) || Number(e.tournament.extensionRounds) < 0) {
+      e.tournament.extensionRounds = Math.max(0, Number(e.tournament.totalRounds) - Number(e.tournament.standardRounds));
+    }
+    if (typeof e.tournament.finalized !== 'boolean') {
+      e.tournament.finalized = e.tournament.status === 'completed';
+    }
+    e.players = structuredCloneSafe(state.players);
+    e.rounds = structuredCloneSafe(state.rounds);
+    e._playerSerial = nextSerial(e.players.map(p => p.id), 'P');
+    e._pairingSerial = nextSerial(e.rounds.flatMap(r => r.pairings ?? []).map(p => p.id), 'M');
+    e.recalculate();
+    this.engine = e;
+    return this.summary();
+  }
+
+  createTournament({ name = 'たまぽけ', date = '' } = {}) {
+    this.engine = new SwissEngine({
+      name: String(name).trim() || 'たまぽけ',
+      date: date || undefined,
+      totalRounds: 1,
+      standardRounds: 1,
+      roundCountMode: 'auto',
+      roundCountPlayerCount: 0,
+      extensionRounds: 0,
+      finalized: false,
+    });
+    return this.summary();
+  }
+
+  syncAutomaticRoundCount() {
+    const e = this.ensureTournament();
+    if (e.rounds.length) return e.tournament.standardRounds;
+    const count = e.activePlayers.length;
+    const rounds = standardRoundsForPlayerCount(count);
+    e.tournament.standardRounds = rounds;
+    e.tournament.totalRounds = rounds;
+    e.tournament.roundCountMode = 'auto';
+    e.tournament.roundCountPlayerCount = count;
+    e.tournament.extensionRounds = 0;
+    e.tournament.finalized = false;
+    e.tournament.status = 'registration';
+    e.tournament.updatedAt = new Date().toISOString();
+    return rounds;
+  }
+
+  automaticRoundCountForCurrentPlayers() {
+    const e = this.ensureTournament();
+    return standardRoundsForPlayerCount(e.activePlayers.length);
+  }
+
+  ensureTournament() {
+    if (!this.engine) throw new Error('大会が作成されていません。');
+    return this.engine;
+  }
+
+  get tournament() {
+    return this.ensureTournament().tournament;
+  }
+
+  get players() {
+    return this.ensureTournament().players;
+  }
+
+  get currentRound() {
+    const e = this.ensureTournament();
+    return e.rounds.find(r => r.status === 'active') ?? null;
+  }
+
+  get latestRound() {
+    const e = this.ensureTournament();
+    return e.rounds.length ? e.rounds[e.rounds.length - 1] : null;
+  }
+
+  addPlayer(name, reading = '') {
+    const e = this.ensureTournament();
+    if (e.rounds.length) throw new Error('大会開始後は参加者を追加できません。');
+    const added = e.addPlayer({ name, reading });
+    this.syncAutomaticRoundCount();
+    return added;
+  }
+
+  addPlayersFromText(text) {
+    const e = this.ensureTournament();
+    if (e.rounds.length) throw new Error('大会開始後は参加者を追加できません。');
+    const names = String(text ?? '')
+      .split(/\r?\n/)
+      .map(x => x.trim())
+      .filter(Boolean);
+    if (!names.length) throw new Error('参加者名を入力してください。');
+    const added = [];
+    for (const name of names) added.push(e.addPlayer({ name }));
+    this.syncAutomaticRoundCount();
+    return added;
+  }
+
+  renamePlayer(playerId, name, reading = '') {
+    const e = this.ensureTournament();
+    const p = e.getPlayer(playerId);
+    const next = String(name ?? '').trim();
+    if (!next) throw new Error('参加者名を入力してください。');
+    p.name = next;
+    p.reading = String(reading ?? '');
+    e.tournament.updatedAt = new Date().toISOString();
+    return p;
+  }
+
+  removePlayer(playerId) {
+    const e = this.ensureTournament();
+    if (e.rounds.length) throw new Error('大会開始後は参加者を削除できません。ドロップを使用してください。');
+    const index = e.players.findIndex(p => p.id === playerId);
+    if (index < 0) throw new Error('参加者が見つかりません。');
+    const [removed] = e.players.splice(index, 1);
+    e.players.forEach((p, i) => { p.number = i + 1; });
+    this.syncAutomaticRoundCount();
+    e.tournament.updatedAt = new Date().toISOString();
+    return removed;
+  }
+
+  setPlayerStatus(playerId, status) {
+    const e = this.ensureTournament();
+    if (e.tournament.finalized || e.tournament.status === 'completed') throw new Error('順位確定後は参加状態を変更できません。');
+    const allowed = [PLAYER_STATUS.ACTIVE, PLAYER_STATUS.DROPPED, PLAYER_STATUS.ABSENT, PLAYER_STATUS.DQ];
+    if (!allowed.includes(status)) throw new Error('無効な参加状態です。');
+    return e.setPlayerStatus(playerId, status);
+  }
+
+  startNextRound({ seed = null, allowRematch = false } = {}) {
+    const e = this.ensureTournament();
+    if (e.activePlayers.length < 2) throw new Error('対戦可能な参加者が2名未満です。');
+    if (!e.rounds.length) this.syncAutomaticRoundCount();
+    if (e.tournament.finalized || e.tournament.status === 'completed') throw new Error('順位確定済みの大会です。');
+    return e.generatePairings({ seed: seed ?? `tamapoke-${e.rounds.length + 1}-${Date.now()}`, allowRematch });
+  }
+
+  extendByOneRound() {
+    const e = this.ensureTournament();
+    if (this.currentRound) throw new Error('進行中の回戦があります。');
+    if (e.tournament.finalized || e.tournament.status === 'completed') throw new Error('順位確定済みの大会は延長できません。');
+    if (e.rounds.length < e.tournament.totalRounds) throw new Error('まだ予定回戦が残っています。');
+    if (e.tournament.totalRounds >= 10) throw new Error('追加回戦は最大10回戦までです。');
+    e.tournament.totalRounds += 1;
+    e.tournament.extensionRounds = Math.max(0, e.tournament.totalRounds - (e.tournament.standardRounds ?? e.tournament.totalRounds));
+    e.tournament.status = 'running';
+    e.tournament.updatedAt = new Date().toISOString();
+    return e.tournament.totalRounds;
+  }
+
+  finalizeTournament() {
+    const e = this.ensureTournament();
+    if (this.currentRound) throw new Error('進行中の回戦があります。');
+    const standard = Number(e.tournament.standardRounds) || Number(e.tournament.totalRounds) || 1;
+    if (e.rounds.length < standard) throw new Error(`規定${standard}回戦が終了していません。`);
+    if (e.rounds.length < e.tournament.totalRounds) throw new Error('予定している回戦が終了していません。');
+    e.tournament.finalized = true;
+    e.tournament.status = 'completed';
+    e.tournament.updatedAt = new Date().toISOString();
+    return this.standings({ activeOnly: true });
+  }
+
+  reportResult(pairingId, result) {
+    const e = this.ensureTournament();
+    const round = this.currentRound;
+    if (!round) throw new Error('進行中のラウンドがありません。');
+    return e.recordResult(round.number, pairingId, result);
+  }
+
+  reportResultForRound(roundNumber, pairingId, result) {
+    const e = this.ensureTournament();
+    if (e.tournament.finalized || e.tournament.status === 'completed') throw new Error('順位確定後は対戦結果を変更できません。');
+    const round = e.getRound(Number(roundNumber));
+    const allowCompleted = round.status === 'completed';
+    return e.recordResult(round.number, pairingId, result, { allowCompleted });
+  }
+
+  clearResult(pairingId) {
+    const e = this.ensureTournament();
+    const round = this.currentRound;
+    if (!round) throw new Error('進行中のラウンドがありません。');
+    return e.clearResult(round.number, pairingId);
+  }
+
+  completeCurrentRound() {
+    const e = this.ensureTournament();
+    const round = this.currentRound;
+    if (!round) throw new Error('進行中のラウンドがありません。');
+    return e.completeRound(round.number);
+  }
+
+  unreportedPairings() {
+    const round = this.currentRound;
+    return round ? round.pairings.filter(p => p.playerB && !p.reported) : [];
+  }
+
+  standings({ activeOnly = false } = {}) {
+    return this.ensureTournament().standings({ activeOnly });
+  }
+
+  playerName(playerId) {
+    if (!playerId) return 'BYE';
+    return this.ensureTournament().getPlayer(playerId).name;
+  }
+
+  pairingView(pairing) {
+    const e = this.ensureTournament();
+    const a = e.getPlayer(pairing.playerA);
+    const b = pairing.playerB ? e.getPlayer(pairing.playerB) : null;
+    return {
+      ...pairing,
+      playerAName: a.name,
+      playerANumber: a.number,
+      playerBName: b?.name ?? 'BYE',
+      playerBNumber: b?.number ?? null,
+    };
+  }
+
+  metricsBeforeRound(roundNumber) {
+    const e = this.ensureTournament();
+    const n = Number(roundNumber);
+    const temp = new SwissEngine({
+      id: e.tournament.id,
+      name: e.tournament.name,
+      date: e.tournament.date,
+      totalRounds: e.tournament.totalRounds,
+      scoringRule: e.tournament.scoringRule,
+      pairingRule: e.tournament.pairingRule,
+      tieBreakRule: e.tournament.tieBreakRule,
+    });
+    temp.tournament = structuredCloneSafe(e.tournament);
+    temp.players = structuredCloneSafe(e.players);
+    temp.rounds = structuredCloneSafe(e.rounds.filter(r => r.number < n));
+    temp.recalculate();
+    return new Map(temp.players.map(p => [p.id, {
+      matchPoints: p.matchPoints,
+      omw: p.omw,
+      beatenOppMp: p.beatenOppMp,
+      avgOppOmw: p.avgOppOmw,
+    }]));
+  }
+
+  participantPairingRows(roundNumber = null) {
+    const e = this.ensureTournament();
+    const round = roundNumber == null
+      ? (this.currentRound ?? this.latestRound)
+      : e.rounds.find(r => r.number === Number(roundNumber));
+    if (!round) return [];
+
+    const metrics = this.metricsBeforeRound(round.number);
+    const statsFor = (playerId) => metrics.get(playerId) ?? { matchPoints:0, omw:0, beatenOppMp:0, avgOppOmw:0 };
+    const rows = [];
+    for (const pairing of round.pairings) {
+      const a = e.getPlayer(pairing.playerA);
+      const b = pairing.playerB ? e.getPlayer(pairing.playerB) : null;
+
+      if (!b) {
+        rows.push({
+          roundNumber: round.number,
+          table: null,
+          playerId: a.id,
+          playerNumber: a.number,
+          playerName: a.name,
+          playerReading: a.reading ?? '',
+          ...statsFor(a.id),
+          opponentId: null,
+          opponentNumber: null,
+          opponentName: '不戦勝',
+          isBye: true,
+        });
+        continue;
+      }
+
+      rows.push({
+        roundNumber: round.number,
+        table: pairing.table,
+        playerId: a.id,
+        playerNumber: a.number,
+        playerName: a.name,
+        playerReading: a.reading ?? '',
+        ...statsFor(a.id),
+        opponentId: b.id,
+        opponentNumber: b.number,
+        opponentName: b.name,
+        isBye: false,
+      });
+      rows.push({
+        roundNumber: round.number,
+        table: pairing.table,
+        playerId: b.id,
+        playerNumber: b.number,
+        playerName: b.name,
+        playerReading: b.reading ?? '',
+        ...statsFor(b.id),
+        opponentId: a.id,
+        opponentNumber: a.number,
+        opponentName: a.name,
+        isBye: false,
+      });
+    }
+
+    return rows.sort((x, y) => {
+      if (x.isBye !== y.isBye) return x.isBye ? 1 : -1;
+      if ((x.table ?? Infinity) !== (y.table ?? Infinity)) return (x.table ?? Infinity) - (y.table ?? Infinity);
+      return x.playerNumber - y.playerNumber;
+    });
+  }
+
+  pairingRoundNumbers() {
+    const e = this.ensureTournament();
+    return e.rounds.map(r => r.number);
+  }
+
+  searchParticipantPairings({ roundNumber = null, query = '' } = {}) {
+    const rows = this.participantPairingRows(roundNumber);
+    const q = String(query ?? '').trim().toLocaleLowerCase('ja-JP');
+    if (!q) return rows.map(row => ({ ...row, matched: false }));
+
+    const numberOnly = /^\d+$/.test(q);
+    return rows.map(row => {
+      const matched = numberOnly
+        ? String(row.playerNumber) === String(Number(q))
+        : row.playerName.toLocaleLowerCase('ja-JP').includes(q) ||
+          String(row.playerReading ?? '').toLocaleLowerCase('ja-JP').includes(q);
+      return { ...row, matched };
+    });
+  }
+
+  summary() {
+    const e = this.ensureTournament();
+    const round = this.currentRound;
+    const reported = round ? round.pairings.filter(p => p.reported).length : 0;
+    const normalMatches = round ? round.pairings.filter(p => p.playerB).length : 0;
+    const normalReported = round ? round.pairings.filter(p => p.playerB && p.reported).length : 0;
+    const standardRounds = Number(e.tournament.standardRounds) || Number(e.tournament.totalRounds) || 1;
+    const finalized = !round && (e.tournament.finalized === true || e.tournament.status === 'completed');
+    const reachedScheduledEnd = !round && e.rounds.length >= e.tournament.totalRounds;
+    const awaitingFinalDecision = reachedScheduledEnd && !finalized;
+    return {
+      tournament: { ...e.tournament },
+      playerCount: e.players.length,
+      activePlayerCount: e.activePlayers.length,
+      latestRoundNumber: e.rounds.length,
+      currentRoundNumber: round?.number ?? null,
+      hasActiveRound: Boolean(round),
+      reportedPairings: reported,
+      normalMatches,
+      normalReported,
+      unreportedMatches: normalMatches - normalReported,
+      standardRounds,
+      extensionRounds: Math.max(0, Number(e.tournament.totalRounds) - standardRounds),
+      awaitingFinalDecision,
+      canStartNextRound: !round && !finalized && !awaitingFinalDecision && e.rounds.length < e.tournament.totalRounds && e.activePlayers.length >= 2,
+      isFinished: finalized,
+    };
+  }
+}
+
+return { TournamentController, RESULT, PLAYER_STATUS, PairingError };
+})();
+
+const PersistenceModule = (() => {
+const BACKUP_FORMAT = 'tamapoke-swiss-backup';
+const BACKUP_VERSION = 1;
+const MAX_SNAPSHOTS = 20;
+
+function clone(value) {
+  if (typeof structuredClone === 'function') return structuredClone(value);
+  return JSON.parse(JSON.stringify(value));
+}
+
+function nowIso() { return new Date().toISOString(); }
+
+function createBackupDocument(state) {
+  if (!state?.tournament || !Array.isArray(state.players) || !Array.isArray(state.rounds)) {
+    throw new Error('バックアップ対象の大会データが不正です。');
+  }
+  return {
+    format: BACKUP_FORMAT,
+    backupVersion: BACKUP_VERSION,
+    exportedAt: nowIso(),
+    app: 'たまぽけ Swiss Manager',
+    state: clone(state),
+  };
+}
+
+function stringifyBackup(state) {
+  return JSON.stringify(createBackupDocument(state), null, 2);
+}
+
+function parseBackupText(text) {
+  let parsed;
+  try { parsed = JSON.parse(String(text ?? '')); }
+  catch { throw new Error('JSONファイルを読み取れませんでした。'); }
+  if (!parsed || parsed.format !== BACKUP_FORMAT) throw new Error('たまぽけ Swiss Manager のバックアップではありません。');
+  if (Number(parsed.backupVersion) !== BACKUP_VERSION) throw new Error('対応していないバックアップバージョンです。');
+  if (!parsed.state?.tournament || !Array.isArray(parsed.state.players) || !Array.isArray(parsed.state.rounds)) {
+    throw new Error('バックアップ内の大会データが不正です。');
+  }
+  return parsed;
+}
+
+function backupFilename(state) {
+  const date = String(state?.tournament?.date || nowIso().slice(0, 10)).replace(/[^0-9-]/g, '');
+  const name = String(state?.tournament?.name || 'tamapoke').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 32);
+  return `${name}_${date}_backup.json`;
+}
+
+class MemoryPersistence {
+  constructor({ maxSnapshots = MAX_SNAPSHOTS } = {}) {
+    this.current = null;
+    this.snapshots = [];
+    this.maxSnapshots = maxSnapshots;
+    this._id = 1;
+    this.mode = 'memory';
+  }
+  async init() { return this; }
+  async saveCurrent(state, meta = {}) {
+    this.current = { key: 'current', savedAt: nowIso(), meta: clone(meta), state: clone(state) };
+    return clone(this.current);
+  }
+  async loadCurrent() { return this.current ? clone(this.current) : null; }
+  async clearCurrent() { this.current = null; }
+  async createSnapshot(state, label = '自動バックアップ', meta = {}) {
+    const rec = { id: this._id++, tournamentId: state.tournament.id, createdAt: nowIso(), label, meta: clone(meta), state: clone(state) };
+    this.snapshots.push(rec);
+    await this.trimSnapshots(state.tournament.id);
+    return clone(rec);
+  }
+  async listSnapshots(tournamentId = null) {
+    return this.snapshots.filter(x => !tournamentId || x.tournamentId === tournamentId).sort((a,b) => b.id-a.id).map(clone);
+  }
+  async getSnapshot(id) {
+    const rec = this.snapshots.find(x => x.id === Number(id));
+    return rec ? clone(rec) : null;
+  }
+  async trimSnapshots(tournamentId) {
+    const target = this.snapshots.filter(x => x.tournamentId === tournamentId).sort((a,b) => b.id-a.id);
+    const keep = new Set(target.slice(0, this.maxSnapshots).map(x => x.id));
+    this.snapshots = this.snapshots.filter(x => x.tournamentId !== tournamentId || keep.has(x.id));
+  }
+}
+
+class BrowserPersistence {
+  constructor({ dbName = 'tamapoke-tournament-day-swiss', maxSnapshots = MAX_SNAPSHOTS } = {}) {
+    this.dbName = dbName;
+    this.maxSnapshots = maxSnapshots;
+    this.db = null;
+    this.mode = 'indexeddb+mirror';
+    this.fallback = null;
+  }
+
+  async init() {
+    if (typeof indexedDB === 'undefined') return this._initFallback();
+    try {
+      this.db = await new Promise((resolve, reject) => {
+        const req = indexedDB.open(this.dbName, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('current')) db.createObjectStore('current', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('snapshots')) {
+            const store = db.createObjectStore('snapshots', { keyPath: 'id', autoIncrement: true });
+            store.createIndex('tournamentId', 'tournamentId', { unique: false });
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error || new Error('IndexedDBを開けませんでした。'));
+        req.onblocked = () => reject(new Error('IndexedDBが他のタブによりブロックされています。'));
+      });
+      return this;
+    } catch {
+      return this._initFallback();
+    }
+  }
+
+  _initFallback() {
+    this.mode = 'localstorage';
+    this.fallback = new LocalStoragePersistence({ maxSnapshots: this.maxSnapshots });
+    return this.fallback.init().then(() => this);
+  }
+
+  async saveCurrent(state, meta = {}) {
+    if (this.fallback) return this.fallback.saveCurrent(state, meta);
+    const rec = { key: 'current', savedAt: nowIso(), meta: clone(meta), state: clone(state) };
+    const mirrorSaved = this._saveMirror(rec);
+    try {
+      await this._request('current', 'readwrite', store => store.put(rec));
+    } catch (error) {
+      if (!mirrorSaved) throw error;
+    }
+    return rec;
+  }
+
+  async loadCurrent() {
+    if (this.fallback) return this.fallback.loadCurrent();
+    const mirror = this._loadMirror();
+    let primary = null;
+    try { primary = await this._request('current', 'readonly', store => store.get('current')); } catch { /* mirror may recover */ }
+    if (!primary) return mirror;
+    if (!mirror) return primary;
+    return String(mirror.savedAt ?? '') > String(primary.savedAt ?? '') ? mirror : primary;
+  }
+
+  async clearCurrent() {
+    if (this.fallback) return this.fallback.clearCurrent();
+    this._clearMirror();
+    await this._request('current', 'readwrite', store => store.delete('current'));
+  }
+
+  _saveMirror(record) {
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      localStorage.setItem('tamapoke-day-swiss:mirror-current', JSON.stringify(record));
+      return true;
+    } catch { return false; }
+  }
+
+  _loadMirror() {
+    try {
+      if (typeof localStorage === 'undefined') return null;
+      const raw = localStorage.getItem('tamapoke-day-swiss:mirror-current');
+      return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+  }
+
+  _clearMirror() {
+    try { if (typeof localStorage !== 'undefined') localStorage.removeItem('tamapoke-day-swiss:mirror-current'); } catch {}
+  }
+
+  async createSnapshot(state, label = '自動バックアップ', meta = {}) {
+    if (this.fallback) return this.fallback.createSnapshot(state, label, meta);
+    const rec = { tournamentId: state.tournament.id, createdAt: nowIso(), label, meta: clone(meta), state: clone(state) };
+    const id = await this._request('snapshots', 'readwrite', store => store.add(rec));
+    rec.id = id;
+    await this.trimSnapshots(state.tournament.id);
+    return rec;
+  }
+
+  async listSnapshots(tournamentId = null) {
+    if (this.fallback) return this.fallback.listSnapshots(tournamentId);
+    const all = await this._request('snapshots', 'readonly', store => store.getAll());
+    return (all || []).filter(x => !tournamentId || x.tournamentId === tournamentId).sort((a,b) => b.id-a.id);
+  }
+
+  async getSnapshot(id) {
+    if (this.fallback) return this.fallback.getSnapshot(id);
+    return this._request('snapshots', 'readonly', store => store.get(Number(id)));
+  }
+
+  async trimSnapshots(tournamentId) {
+    if (this.fallback) return this.fallback.trimSnapshots(tournamentId);
+    const list = await this.listSnapshots(tournamentId);
+    const remove = list.slice(this.maxSnapshots);
+    if (!remove.length) return;
+    await Promise.all(remove.map(x => this._request('snapshots', 'readwrite', store => store.delete(x.id))));
+  }
+
+  _request(storeName, mode, operation) {
+    return new Promise((resolve, reject) => {
+      const tx = this.db.transaction(storeName, mode);
+      const store = tx.objectStore(storeName);
+      let req;
+      let result;
+      let settled = false;
+      const fail = error => { if (!settled) { settled = true; reject(error || new Error('保存処理に失敗しました。')); } };
+      try { req = operation(store); } catch (e) { fail(e); return; }
+      if (req) {
+        req.onsuccess = () => { result = req.result; };
+        req.onerror = () => fail(req.error);
+      }
+      tx.oncomplete = () => { if (!settled) { settled = true; resolve(result); } };
+      tx.onerror = () => fail(tx.error);
+      tx.onabort = () => fail(tx.error || new Error('保存処理が中断されました。'));
+    });
+  }
+}
+
+class LocalStoragePersistence {
+  constructor({ maxSnapshots = MAX_SNAPSHOTS } = {}) {
+    this.maxSnapshots = maxSnapshots;
+    this.prefix = 'tamapoke-day-swiss:';
+    this.mode = 'localstorage';
+  }
+  async init() {
+    if (typeof localStorage === 'undefined') throw new Error('利用可能な保存領域がありません。');
+    return this;
+  }
+  async saveCurrent(state, meta = {}) {
+    const rec = { key:'current', savedAt:nowIso(), meta:clone(meta), state:clone(state) };
+    localStorage.setItem(this.prefix+'current', JSON.stringify(rec)); return rec;
+  }
+  async loadCurrent() {
+    const raw=localStorage.getItem(this.prefix+'current'); return raw ? JSON.parse(raw) : null;
+  }
+  async clearCurrent() { localStorage.removeItem(this.prefix+'current'); }
+  _loadSnapshots(){ try{return JSON.parse(localStorage.getItem(this.prefix+'snapshots')||'[]');}catch{return [];} }
+  _saveSnapshots(v){ localStorage.setItem(this.prefix+'snapshots',JSON.stringify(v)); }
+  async createSnapshot(state,label='自動バックアップ',meta={}){
+    const list=this._loadSnapshots(); const next=(list.reduce((m,x)=>Math.max(m,Number(x.id)||0),0)+1);
+    const rec={id:next,tournamentId:state.tournament.id,createdAt:nowIso(),label,meta:clone(meta),state:clone(state)};
+    list.push(rec); this._saveSnapshots(list); await this.trimSnapshots(state.tournament.id); return rec;
+  }
+  async listSnapshots(tournamentId=null){return this._loadSnapshots().filter(x=>!tournamentId||x.tournamentId===tournamentId).sort((a,b)=>b.id-a.id);}
+  async getSnapshot(id){return this._loadSnapshots().find(x=>x.id===Number(id))??null;}
+  async trimSnapshots(tournamentId){
+    let list=this._loadSnapshots(); const target=list.filter(x=>x.tournamentId===tournamentId).sort((a,b)=>b.id-a.id);
+    const keep=new Set(target.slice(0,this.maxSnapshots).map(x=>x.id)); list=list.filter(x=>x.tournamentId!==tournamentId||keep.has(x.id)); this._saveSnapshots(list);
+  }
+}
+
+return { BACKUP_FORMAT, BACKUP_VERSION, MAX_SNAPSHOTS, createBackupDocument, stringifyBackup, parseBackupText, backupFilename, MemoryPersistence, BrowserPersistence };
+})();
+
+
+const { TournamentController, RESULT, PLAYER_STATUS, PairingError } = AppControllerModule;
+const { BrowserPersistence, stringifyBackup, parseBackupText, backupFilename } = PersistenceModule;
+const app = new TournamentController();
+const persistence = new BrowserPersistence();
+let saveQueue = Promise.resolve();
+let lastSavedAt = null;
+const $ = id => document.getElementById(id);
+let currentView = 'setup';
+let unreportedOnly = false;
+let selectedPairingRound = null;
+let selectedResultRound = null;
+let pairingQuery = '';
+const views = ['setup','registration','dashboard','pairings','results','standings','players','backup'];
+
+function esc(value) { return String(value ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+function resultText(result, p) {
+  if (result === RESULT.A_WIN) return `${app.playerName(p.playerA)} 勝ち`;
+  if (result === RESULT.B_WIN) return `${app.playerName(p.playerB)} 勝ち`;
+  if (result === RESULT.DRAW) return '引き分け';
+  if (result === RESULT.DOUBLE_LOSS) return '両者負け';
+  if (result === RESULT.BYE) return '不戦勝';
+  return '未報告';
+}
+function statusText(status){ return ({active:'参加中',dropped:'ドロップ',absent:'欠席',dq:'失格'})[status] ?? status; }
+function notify(text, kind='ok') { $('message').innerHTML = `<div class="notice ${kind}">${esc(text)}</div>`; window.scrollTo({top:0,behavior:'smooth'}); }
+function clearMessage(){ $('message').innerHTML=''; }
+
+function formatSavedTime(iso) {
+  if (!iso) return '—';
+  try { return new Intl.DateTimeFormat('ja-JP',{month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}).format(new Date(iso)); }
+  catch { return iso; }
+}
+function setSaveStatus(kind, text = '') {
+  const el = $('saveState');
+  el.className = `save-state ${kind === 'saving' ? 'saving' : kind === 'error' ? 'error' : ''}`;
+  el.textContent = text || (kind === 'saving' ? '保存中…' : kind === 'error' ? '保存エラー' : '保存済み');
+  if ($('autosaveStateText')) $('autosaveStateText').textContent = kind === 'error' ? '保存エラー' : kind === 'saving' ? '保存中' : '有効';
+}
+function autosave(action = 'update') {
+  if (!app.engine) return Promise.resolve(null);
+  const state = app.exportState();
+  setSaveStatus('saving');
+  saveQueue = saveQueue.catch(() => null).then(() => persistence.saveCurrent(state, { action })).then(rec => {
+    lastSavedAt = rec?.savedAt ?? new Date().toISOString();
+    setSaveStatus('ok');
+    if ($('lastSavedText')) $('lastSavedText').textContent = formatSavedTime(lastSavedAt);
+    return rec;
+  }).catch(err => {
+    console.error('autosave failed', err);
+    setSaveStatus('error');
+    return null;
+  });
+  return saveQueue;
+}
+async function makeSnapshot(label, action = 'snapshot') {
+  if (!app.engine) return null;
+  await saveQueue.catch(() => null);
+  const rec = await persistence.createSnapshot(app.exportState(), label, { action });
+  if (currentView === 'backup') await renderBackup();
+  return rec;
+}
+function storageModeLabel() {
+  if (persistence.mode === 'indexeddb+mirror') return 'IndexedDB + localStorage予備コピー';
+  if (persistence.mode === 'localstorage') return 'localStorage（予備方式）';
+  return persistence.mode || '端末内';
+}
+async function renderBackup() {
+  $('storageModeText').textContent = storageModeLabel();
+  $('lastSavedText').textContent = formatSavedTime(lastSavedAt);
+  $('saveNowBtn').disabled = !app.engine;
+  $('downloadBackupBtn').disabled = !app.engine;
+  setSaveStatus($('saveState').classList.contains('error') ? 'error' : 'ok');
+  const list = await persistence.listSnapshots();
+  $('snapshotList').innerHTML = list.length ? list.map(x => {
+    const tn = x.state?.tournament?.name ?? '大会';
+    const td = x.state?.tournament?.date ?? '';
+    return `<div class="snapshot-row"><div><div class="snapshot-title">${esc(x.label)}</div><div class="snapshot-time">${esc(tn)} ${esc(td)} ・ ${esc(formatSavedTime(x.createdAt))}</div></div><button class="ghost" data-restore-snapshot="${x.id}">復元</button></div>`;
+  }).join('') : '<div class="empty">復元ポイントはまだありません。</div>';
+  document.querySelectorAll('[data-restore-snapshot]').forEach(btn => btn.onclick = async () => {
+    const target = await persistence.getSnapshot(btn.dataset.restoreSnapshot);
+    if (!target) return notify('復元ポイントが見つかりません。','error');
+    if (!confirm(`「${target.label}」の状態へ復元しますか？\n現在の状態は復元直前snapshotとして残します。`)) return;
+    try {
+      await makeSnapshot('snapshot復元直前', 'before-snapshot-restore');
+      app.restoreState(target.state);
+      selectedPairingRound = app.currentRound?.number ?? app.latestRound?.number ?? null;
+      selectedResultRound = selectedPairingRound;
+      pairingQuery=''; unreportedOnly=false;
+      await autosave('snapshot-restore');
+      updateChrome();
+      notify('復元ポイントから大会データを復元しました。');
+      await renderBackup();
+    } catch (e) { notify(e.message,'error'); }
+  });
+}
+function restoreVisibleView() {
+  if (!app.engine) { showView('setup'); return; }
+  updateChrome();
+  if (app.engine.rounds.length === 0) { renderRegistration(); showView('registration'); }
+  else { selectedPairingRound = app.currentRound?.number ?? app.latestRound?.number ?? null; selectedResultRound = selectedPairingRound; showView('dashboard'); }
+}
+function downloadJsonBackup() {
+  const state = app.exportState();
+  const blob = new Blob([stringifyBackup(state)], { type:'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = backupFilename(state); document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function registerOfflineSupport() {
+  if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) return false;
+  try { await navigator.serviceWorker.register('./sw.js'); return true; }
+  catch (e) { console.warn('Service Worker registration failed', e); return false; }
+}
+
+function showView(name) {
+  currentView = name;
+  for (const v of views) $(`${v}View`).classList.toggle('hidden', v !== name);
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+  if (name === 'pairings') renderPairings();
+  if (name === 'results') renderResults();
+  if (name === 'standings') renderStandings();
+  if (name === 'players') renderPlayers();
+  if (name === 'dashboard') renderDashboard();
+  if (name === 'backup') renderBackup();
+}
+
+function updateChrome() {
+  let s = null;
+  try { s = app.summary(); } catch {}
+  $('bottomNav').classList.toggle('hidden', !s || s.latestRoundNumber === 0 || currentView === 'backup');
+  $('dataProtectionBtn').classList.remove('hidden');
+  if (s) {
+    $('appTitle').textContent = s.tournament.name;
+    $('headerSub').textContent = s.hasActiveRound
+      ? `第${s.currentRoundNumber}回戦 進行中`
+      : s.isFinished
+        ? `順位確定・全${s.latestRoundNumber}回戦`
+        : s.awaitingFinalDecision
+          ? `${s.latestRoundNumber}回戦終了・順位確定待ち`
+          : `${s.activePlayerCount}名 / 規定${s.standardRounds}回戦`;
+  }
+}
+
+function renderRegistration() {
+  const s = app.summary();
+  $('regCount').textContent = s.playerCount;
+  $('startRound1Btn').disabled = s.activePlayerCount < 2;
+  const autoRounds = app.automaticRoundCountForCurrentPlayers();
+  $('autoRoundsPreview').textContent = s.activePlayerCount < 2
+    ? '2名以上登録すると規定回戦数を自動表示します。'
+    : `${s.activePlayerCount}名 → 規定 ${autoRounds}回戦（第1回戦作成時に固定）`;
+  $('startRound1Btn').textContent = s.activePlayerCount < 2 ? '第1回戦を作成' : `第1回戦を作成`;
+  $('registrationPlayers').innerHTML = app.players.length ? app.players.map(p => `
+    <div class="player-row"><div class="number">${p.number}</div><div><div class="name">${esc(p.name)}</div>${p.reading ? `<div class="muted">${esc(p.reading)}</div>`:''}</div><button class="danger" data-remove="${p.id}" style="min-height:38px;padding:6px 9px">削除</button></div>`).join('') : '<div class="empty">参加者を追加してください。</div>';
+  document.querySelectorAll('[data-remove]').forEach(btn => btn.onclick = () => {
+    if (!confirm('この参加者を削除しますか？')) return;
+    app.removePlayer(btn.dataset.remove); autosave('remove-player'); renderRegistration(); updateChrome();
+  });
+}
+
+function renderDashboard() {
+  const s = app.summary();
+  const latest = app.latestRound;
+  if (s.hasActiveRound) {
+    const pct = s.normalMatches ? Math.round(s.normalReported / s.normalMatches * 100) : 100;
+    const roundLabel = s.currentRoundNumber > s.standardRounds ? `延長 第${s.currentRoundNumber}回戦` : `第${s.currentRoundNumber}回戦`;
+    $('roundCard').innerHTML = `<div class="round-banner"><div><div class="muted">進行中</div><strong>${roundLabel}</strong></div><div style="text-align:right"><b>${s.normalReported} / ${s.normalMatches}</b><div class="muted">結果報告</div></div></div><div class="progress"><div style="width:${pct}%"></div></div><div class="stats" style="margin-top:12px"><div class="stat"><b>${s.activePlayerCount}</b><span>参加中</span></div><div class="stat"><b>${s.unreportedMatches}</b><span>未報告卓</span></div><div class="stat"><b>${Math.max(0, s.tournament.totalRounds - s.currentRoundNumber)}</b><span>残り予定</span></div></div>`;
+    $('dashboardActions').innerHTML = `<h3>次の操作</h3><div class="actions"><button class="secondary" id="goPairings">マッチングを見る</button><button class="primary" id="goResults">結果を入力</button></div>`;
+    $('goPairings').onclick = () => showView('pairings'); $('goResults').onclick = () => showView('results');
+  } else if (s.isFinished) {
+    const extra = s.extensionRounds > 0 ? `（規定${s.standardRounds}回戦＋延長${s.extensionRounds}回戦）` : `（規定${s.standardRounds}回戦）`;
+    $('roundCard').innerHTML = `<div class="round-banner"><div><div class="muted">全${s.latestRoundNumber}回戦 ${extra}</div><strong>順位確定</strong></div><div style="font-size:28px">✓</div></div>`;
+    $('dashboardActions').innerHTML = `<h3>最終結果</h3><div class="actions"><button class="primary" id="goFinalStandings">最終順位を見る</button></div>`;
+    $('goFinalStandings').onclick = () => showView('standings');
+  } else if (s.awaitingFinalDecision) {
+    const completed = latest?.number ?? 0;
+    const isExtended = completed > s.standardRounds;
+    const descriptor = isExtended ? `規定${s.standardRounds}回戦＋延長${completed - s.standardRounds}回戦を終了` : `規定${s.standardRounds}回戦を終了`;
+    $('roundCard').innerHTML = `<div class="round-banner"><div><div class="muted">${descriptor}</div><strong>順位を確定しますか？</strong></div><div style="text-align:right"><b>${s.activePlayerCount}名</b><div class="muted">順位対象</div></div></div>`;
+    $('dashboardActions').innerHTML = `<h3>大会を終了するか、もう1回戦続けるか選択してください</h3><div class="decision-main"><button class="primary" id="finalizeTournamentBtn">順位を確定する</button></div><div class="sub-action-wrap"><button class="ghost sub-action" id="extendRoundBtn">追加で第${completed + 1}回戦を行う</button></div><p class="muted" style="margin-bottom:0">追加回戦を選んだ後、ドロップ等を確認してから次回戦のマッチングを作成できます。</p>`;
+    $('finalizeTournamentBtn').onclick = async () => {
+      if (!confirm(`全${completed}回戦の結果で順位を確定しますか？\n確定後は通常操作から追加回戦を行えません。`)) return;
+      try {
+        await makeSnapshot('順位確定前', 'before-finalize');
+        app.finalizeTournament();
+        await autosave('finalize-tournament');
+        notify('最終順位を確定しました。');
+        renderDashboard(); updateChrome(); showView('standings');
+      } catch(e) { notify(e.message, 'error'); }
+    };
+    $('extendRoundBtn').onclick = async () => {
+      if (!confirm(`順位はまだ確定せず、追加で第${completed + 1}回戦を行いますか？`)) return;
+      try {
+        await makeSnapshot(`第${completed + 1}回戦 追加決定前`, 'before-round-extension');
+        const total = app.extendByOneRound();
+        await autosave('extend-round');
+        notify(`第${total}回戦を追加しました。`);
+        renderDashboard(); updateChrome();
+      } catch(e) { notify(e.message, 'error'); }
+    };
+  } else {
+    const completed = latest?.number ?? 0;
+    const next = completed + 1;
+    const nextLabel = next > s.standardRounds ? `延長 第${next}回戦` : `第${next}回戦`;
+    $('roundCard').innerHTML = `<div class="round-banner"><div><div class="muted">第${completed}回戦終了</div><strong>次回戦の準備完了</strong></div><div style="text-align:right"><b>${s.activePlayerCount}名</b><div class="muted">参加中</div></div></div>`;
+    $('dashboardActions').innerHTML = `<h3>次の操作</h3><div class="actions"><button class="secondary" id="goStandingBeforeNext">現在順位</button><button class="primary" id="makeNextRound">${nextLabel}を作成</button></div><p class="muted">ドロップ・欠席がある場合は、先に「参加者」から状態を変更してください。</p>`;
+    $('goStandingBeforeNext').onclick = () => showView('standings');
+    $('makeNextRound').onclick = () => makeRound();
+  }
+  updateChrome();
+}
+
+function renderPairings() {
+  const roundNumbers = app.pairingRoundNumbers();
+  if (!roundNumbers.length) {
+    $('pairingRoundTabs').innerHTML='';
+    $('pairingRoundState').textContent='';
+    $('pairingsList').innerHTML='<div class="empty">マッチングはまだありません。</div>';
+    return;
+  }
+
+  const preferred = app.currentRound?.number ?? app.latestRound?.number ?? roundNumbers.at(-1);
+  if (!selectedPairingRound || !roundNumbers.includes(selectedPairingRound)) selectedPairingRound = preferred;
+  const round = app.engine.rounds.find(r => r.number === selectedPairingRound);
+  const isActive = round?.status === 'active';
+
+  $('pairingRoundState').textContent = `第${selectedPairingRound}回戦 ${isActive ? '・進行中' : '・終了'}`;
+  $('pairingRoundTabs').innerHTML = roundNumbers.map(n => `<button class="round-tab ${n===selectedPairingRound?'active':''}" data-pairing-round="${n}">第${n}回戦</button>`).join('');
+  document.querySelectorAll('[data-pairing-round]').forEach(btn => btn.onclick = () => {
+    selectedPairingRound = Number(btn.dataset.pairingRound);
+    pairingQuery = '';
+    renderPairings();
+  });
+
+  const rows = app.searchParticipantPairings({ roundNumber:selectedPairingRound, query:pairingQuery });
+  const matched = rows.filter(r => r.matched);
+  $('pairingSearch').value = pairingQuery;
+  const status = $('pairingSearchStatus');
+  status.className = 'search-status';
+  if (!pairingQuery) {
+    status.textContent = '自分の名前を検索すると該当行を強調表示します。';
+  } else if (!matched.length) {
+    status.classList.add('not-found');
+    status.textContent = `「${pairingQuery}」に一致する参加者は見つかりません。`;
+  } else if (matched.length === 1) {
+    const m = matched[0];
+    status.classList.add('found');
+    status.textContent = m.isBye ? `No.${m.playerNumber} ${m.playerName}：不戦勝` : `No.${m.playerNumber} ${m.playerName}：${m.table}卓 / 対戦相手 ${m.opponentName}`;
+  } else {
+    status.classList.add('found');
+    status.textContent = `${matched.length}名が一致しました。強調表示された行を確認してください。`;
+  }
+
+  $('pairingsPrintTitle').innerHTML = `<h1>${esc(app.tournament.name)}　対戦組み合わせ</h1><div>第${selectedPairingRound}回戦　参加者 ${rows.length}名</div>`;
+  $('pairingsList').innerHTML = `
+    <div class="public-pairing-wrap">
+      <div class="public-pairing-head">
+        <div>卓</div><div>No.</div><div>名前</div><div>対戦相手</div><div>累計<br>得点</div><div>OMW%</div><div>勝手<br>累点</div><div>平均<br>OMW%</div>
+      </div>
+      ${rows.map((r,i) => {
+        const prev = rows[i-1];
+        const sameTableAsPrev = !r.isBye && prev && !prev.isBye && prev.table === r.table;
+        const startClass = r.isBye ? '' : (sameTableAsPrev ? 'table-second' : 'table-start');
+        const bandClass = !r.isBye && Number(r.table) % 2 === 0 ? 'table-band' : '';
+        return `<div class="public-pairing-row ${r.isBye?'bye':''} ${r.matched?'matched':''} ${startClass} ${bandClass}" data-player-row="${r.playerId}" data-table="${r.table??'bye'}">
+        <div class="public-table">${r.isBye?'—':r.table}</div>
+        <div class="public-no">${r.playerNumber}</div>
+        <div class="public-name" title="${esc(r.playerName)}">${esc(r.playerName)}</div>
+        <div class="public-opponent" title="${esc(r.opponentName)}">${esc(r.opponentName)}</div>
+        <div class="public-metric strong">${r.matchPoints}</div>
+        <div class="public-metric">${(r.omw*100).toFixed(1)}</div>
+        <div class="public-metric">${r.beatenOppMp}</div>
+        <div class="public-metric">${(r.avgOppOmw*100).toFixed(1)}</div>
+      </div>`;
+      }).join('')}
+    </div>`;
+
+  if (matched.length === 1) {
+    requestAnimationFrame(() => document.querySelector('.public-pairing-row.matched')?.scrollIntoView({block:'center', behavior:'smooth'}));
+  }
+}
+
+function resultPlayerState(pairing, side) {
+  if (!pairing.playerB && side === 'A') return { cls:'winner', mark:'WIN' };
+  if (!pairing.reported) return { cls:'pending', mark:'—' };
+  if (pairing.result === RESULT.A_WIN) return side === 'A' ? { cls:'winner', mark:'WIN' } : { cls:'loser', mark:'LOSE' };
+  if (pairing.result === RESULT.B_WIN) return side === 'B' ? { cls:'winner', mark:'WIN' } : { cls:'loser', mark:'LOSE' };
+  if (pairing.result === RESULT.DRAW) return { cls:'draw', mark:'DRAW' };
+  if (pairing.result === RESULT.DOUBLE_LOSS) return { cls:'double-loss', mark:'LOSE' };
+  return { cls:'pending', mark:'—' };
+}
+
+function resultChip(pairing) {
+  if (!pairing.playerB || pairing.result === RESULT.BYE) return '<span class="result-status-chip bye">不戦勝</span>';
+  if (!pairing.reported) return '<span class="result-status-chip pending">未入力</span>';
+  if (pairing.result === RESULT.DRAW) return '<span class="result-status-chip draw">引き分け</span>';
+  if (pairing.result === RESULT.DOUBLE_LOSS) return '<span class="result-status-chip double-loss">両者負け</span>';
+  return '<span class="result-status-chip reported">入力済み</span>';
+}
+
+function resultPlayerHtml(name, number, state) {
+  return `<div class="result-player ${state.cls}"><span class="result-mark">${state.mark}</span><span class="result-name" title="${esc(name)}">${esc(name)}</span><span class="result-no">No.${number ?? '—'}</span></div>`;
+}
+
+function renderResultCard(pairing, editable, allowClear = editable) {
+  const v = app.pairingView(pairing);
+  const aState = resultPlayerState(pairing, 'A');
+  const bState = pairing.playerB ? resultPlayerState(pairing, 'B') : null;
+  const stateClass = !pairing.playerB ? 'state-bye' : pairing.reported ? 'state-reported' : 'state-pending';
+  const players = resultPlayerHtml(v.playerAName, v.playerANumber, aState) + (pairing.playerB ? resultPlayerHtml(v.playerBName, v.playerBNumber, bState) : '');
+  const controls = editable && pairing.playerB ? `<div class="result-buttons">
+    <button class="secondary win-button ${pairing.result===RESULT.A_WIN?'result-selected':''}" data-result="${RESULT.A_WIN}">${esc(v.playerAName)} 勝ち</button>
+    <button class="secondary win-button ${pairing.result===RESULT.B_WIN?'result-selected':''}" data-result="${RESULT.B_WIN}">${esc(v.playerBName)} 勝ち</button>
+    <button class="ghost draw-button ${pairing.result===RESULT.DRAW?'result-selected':''}" data-result="${RESULT.DRAW}">引き分け</button>
+    <button class="ghost loss-button ${pairing.result===RESULT.DOUBLE_LOSS?'result-selected':''}" data-result="${RESULT.DOUBLE_LOSS}">両者負け</button>
+    ${allowClear && pairing.reported?'<button class="danger wide" data-clear="1">未入力に戻す</button>':''}
+  </div>` : '';
+  return `<div class="match-row result-card ${stateClass}" data-match="${pairing.id}">
+    <div class="match-head"><div class="table-no">${pairing.playerB ? `${pairing.table}卓` : 'BYE'}</div><div>${resultChip(pairing)}</div></div>
+    <div class="result-players">${players}</div>
+    ${controls}
+  </div>`;
+}
+
+function renderResults() {
+  if (!app.engine?.rounds?.length) {
+    $('resultRoundTabs').innerHTML='';
+    $('resultRoundState').textContent='';
+    $('resultProgress').innerHTML='<div class="notice warn" style="margin-top:10px">対戦結果はまだありません。</div>';
+    $('resultRoundNote').textContent='';
+    $('resultsList').innerHTML='';
+    $('resultActionCard').classList.add('hidden');
+    $('showUnreportedBtn').classList.add('hidden');
+    return;
+  }
+
+  const roundNumbers = app.pairingRoundNumbers();
+  const preferred = app.currentRound?.number ?? app.latestRound?.number ?? roundNumbers.at(-1);
+  if (!selectedResultRound || !roundNumbers.includes(selectedResultRound)) selectedResultRound = preferred;
+  const round = app.engine.rounds.find(r => r.number === selectedResultRound);
+  const isActive = round?.status === 'active';
+  const tournamentFinalized = app.summary().isFinished;
+  const normalMatches = round.pairings.filter(p => p.playerB).length;
+  const normalReported = round.pairings.filter(p => p.playerB && p.reported).length;
+  const unreported = normalMatches - normalReported;
+  const pct = normalMatches ? Math.round(normalReported / normalMatches * 100) : 100;
+
+  $('resultRoundState').textContent = `第${round.number}回戦 ${isActive ? '・進行中' : '・終了'}`;
+  $('resultRoundTabs').innerHTML = roundNumbers.map(n => `<button class="round-tab ${n===selectedResultRound?'active':''}" data-result-round="${n}">第${n}回戦</button>`).join('');
+  document.querySelectorAll('[data-result-round]').forEach(btn => btn.onclick = () => {
+    selectedResultRound = Number(btn.dataset.resultRound);
+    unreportedOnly = false;
+    renderResults();
+  });
+
+  $('resultProgress').innerHTML = `<div style="margin-top:4px"><b>${normalReported}/${normalMatches}卓 入力済み</b><div class="progress"><div style="width:${pct}%"></div></div></div>`;
+  $('resultRoundNote').textContent = tournamentFinalized
+    ? '順位確定済みです。結果は閲覧のみです。修正が必要な場合は、順位確定前の復元ポイントから戻してください。'
+    : isActive
+      ? '進行中の回戦です。結果を入力・修正できます。'
+      : '終了済みの回戦です。過去結果を修正できます。修正後は順位・OMW等を再計算しますが、作成済みの組み合わせは変更しません。';
+
+  $('showUnreportedBtn').classList.toggle('hidden', !isActive || tournamentFinalized);
+  $('showUnreportedBtn').textContent = unreportedOnly ? 'すべて表示' : '未入力のみ';
+  $('resultActionCard').classList.toggle('hidden', !isActive || tournamentFinalized);
+
+  const allTablesReported = normalReported === normalMatches;
+  const matches = round.pairings
+    .filter(p => !isActive || p.playerB || p.result === RESULT.BYE)
+    .filter(p => !unreportedOnly || !p.reported)
+    .sort((a, b) => {
+      // 入力途中は未入力卓を上へ集める。全卓完了後は卓番号順へ戻す。
+      if (isActive && !allTablesReported && Boolean(a.reported) !== Boolean(b.reported)) {
+        return a.reported ? 1 : -1;
+      }
+      return (Number(a.table) || Number.MAX_SAFE_INTEGER) - (Number(b.table) || Number.MAX_SAFE_INTEGER);
+    });
+  $('resultsList').innerHTML = matches.length
+    ? matches.map(p => renderResultCard(p, !tournamentFinalized, isActive && !tournamentFinalized)).join('')
+    : '<div class="card empty">表示する未入力卓はありません。</div>';
+
+  document.querySelectorAll('[data-match]').forEach(card => {
+    const pairing = round.pairings.find(p => p.id === card.dataset.match);
+    if (!pairing?.playerB) return;
+    card.querySelectorAll('[data-result]').forEach(btn => btn.onclick = async () => {
+      const next = btn.dataset.result;
+      const wasReported = pairing.reported;
+      if (wasReported && pairing.result === next) return;
+
+      if (!isActive) {
+        const currentText = wasReported ? resultText(pairing.result, pairing) : '未入力';
+        if (!confirm(`第${round.number}回戦 ${pairing.table}卓の過去結果を修正しますか？\n現在：${currentText}\n\n順位・OMW等は再計算されますが、作成済みの組み合わせは変更しません。`)) return;
+        await makeSnapshot(`第${round.number}回戦 ${pairing.table}卓 過去結果修正前`, 'before-historical-result-correction');
+        app.reportResultForRound(round.number, pairing.id, next);
+        await autosave('correct-historical-result');
+      } else {
+        if (wasReported && pairing.result !== next) {
+          if (!confirm(`結果を変更しますか？\n現在：${resultText(pairing.result,pairing)}`)) return;
+          await makeSnapshot(`第${round.number}回戦 ${pairing.table}卓 結果修正前`, 'before-result-correction');
+        }
+        app.reportResult(pairing.id, next);
+        await autosave(wasReported ? 'correct-result' : 'report-result');
+      }
+      renderResults(); renderDashboard(); renderStandings();
+    });
+    const clear = card.querySelector('[data-clear]');
+    if (clear) clear.onclick = async () => {
+      if (confirm('この卓を未入力に戻しますか？')) {
+        await makeSnapshot(`第${round.number}回戦 ${pairing.table}卓 結果取消前`, 'before-result-clear');
+        app.clearResult(pairing.id); await autosave('clear-result'); renderResults(); renderDashboard(); renderStandings();
+      }
+    };
+  });
+  if (isActive) {
+    $('completeRoundBtn').disabled = unreported > 0;
+    $('completeHint').textContent = unreported > 0 ? `未入力の対戦が${unreported}卓あります。` : '全卓の入力が完了しています。';
+  }
+}
+
+function renderStandings() {
+  const list=app.standings().filter(p=>p.status!==PLAYER_STATUS.DROPPED).map((p,i)=>({...p,rank:i+1}));
+  $('standingsTable').innerHTML=list.length?`<table><thead><tr><th>順位</th><th>No.</th><th>名前</th><th>勝点</th><th>勝-敗-分</th><th>OMW%</th></tr></thead><tbody>${list.map(p=>`<tr><td><b>${p.rank}</b></td><td>${p.number}</td><td>${esc(p.name)}</td><td><b>${p.matchPoints}</b></td><td>${p.wins}-${p.losses}-${p.draws}</td><td>${(p.omw*100).toFixed(1)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">参加者がいません。</div>';
+}
+
+function renderPlayers() {
+  const s=app.summary();
+  $('playersList').innerHTML=app.players.map(p=>`<div class="player-row"><div class="number">${p.number}</div><div><div class="name">${esc(p.name)}</div><span class="status-chip">${statusText(p.status)}</span></div><select data-status="${p.id}" ${s.isFinished?'disabled':''} style="width:auto;min-height:38px;padding:5px"><option value="active" ${p.status==='active'?'selected':''}>参加中</option><option value="dropped" ${p.status==='dropped'?'selected':''}>ドロップ</option><option value="absent" ${p.status==='absent'?'selected':''}>欠席</option><option value="dq" ${p.status==='dq'?'selected':''}>失格</option></select></div>`).join('');
+  document.querySelectorAll('[data-status]').forEach(sel=>sel.onchange=()=>{
+    const player=app.players.find(p=>p.id===sel.dataset.status); const old=player.status;
+    if (!confirm(`${player.name} を「${statusText(sel.value)}」に変更しますか？`)) {sel.value=old;return;}
+    app.setPlayerStatus(player.id,sel.value); autosave('player-status'); renderPlayers(); renderDashboard();
+  });
+}
+
+async function makeRound(){
+  try {
+    clearMessage();
+    await makeSnapshot(`第${app.engine.rounds.length + 1}回戦 作成前`, 'before-pairing');
+    const r=app.startNextRound();
+    selectedPairingRound=r.number; selectedResultRound=r.number; pairingQuery='';
+    await autosave('create-pairing');
+    notify(`第${r.number}回戦のマッチングを作成しました。`); updateChrome(); showView('pairings');
+  }
+  catch(e){
+    if(e instanceof PairingError && e.code==='NO_PAIRING_WITHOUT_REMATCH'){
+      if(confirm('再戦なしでは組み合わせを作成できません。再戦を許可して作成しますか？')) {
+        try{
+          const r=app.startNextRound({allowRematch:true}); selectedPairingRound=r.number; selectedResultRound=r.number; pairingQuery='';
+          await autosave('create-pairing-rematch');
+          notify('再戦を許可してマッチングを作成しました。','warn'); showView('pairings');
+        }catch(e2){notify(e2.message,'error');}
+      }
+    } else notify(e.message,'error');
+  }
+}
+
+$('createTournamentBtn').onclick=async()=>{ try{app.createTournament({name:$('tName').value,date:$('tDate').value}); await autosave('create-tournament'); clearMessage(); renderRegistration(); updateChrome(); showView('registration');}catch(e){notify(e.message,'error');} };
+$('addPlayerBtn').onclick=()=>{try{app.addPlayer($('playerName').value,$('playerReading').value);autosave('add-player');$('playerName').value='';$('playerReading').value='';$('playerName').focus();renderRegistration();updateChrome();}catch(e){notify(e.message,'error');}};
+$('playerName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addPlayerBtn').click();});
+$('bulkToggleBtn').onclick=()=>$('bulkBox').classList.toggle('hidden');
+$('bulkAddBtn').onclick=()=>{try{const n=app.addPlayersFromText($('bulkNames').value).length;autosave('bulk-add-players');$('bulkNames').value='';$('bulkBox').classList.add('hidden');notify(`${n}名を追加しました。`);renderRegistration();updateChrome();}catch(e){notify(e.message,'error');}};
+$('startRound1Btn').onclick=()=>{const sm=app.summary();const rounds=app.automaticRoundCountForCurrentPlayers();if(confirm(`${sm.activePlayerCount}名・規定${rounds}回戦で大会を開始しますか？`))makeRound();};
+$('pairingSearchBtn').onclick=()=>{ pairingQuery=$('pairingSearch').value.trim(); renderPairings(); };
+$('pairingSearch').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('pairingSearchBtn').click(); } });
+$('pairingClearBtn').onclick=()=>{ pairingQuery=''; $('pairingSearch').value=''; renderPairings(); $('pairingSearch').focus(); };
+$('printPairingsBtn').onclick=()=>window.print();
+$('showUnreportedBtn').onclick=()=>{unreportedOnly=!unreportedOnly;renderResults();};
+$('completeRoundBtn').onclick=async()=>{try{if(!confirm(`第${app.currentRound.number}回戦を終了しますか？`))return;const n=app.currentRound.number;await makeSnapshot(`第${n}回戦 終了前`,'before-round-complete');app.completeCurrentRound();await autosave('complete-round');notify(`第${n}回戦を終了しました。`);renderDashboard();showView('dashboard');}catch(e){notify(e.message,'error');}};
+$('newTournamentBtn').onclick=async()=>{if(app.engine && !confirm('現在の大会を閉じて新しい大会を作成しますか？\n現在の状態は復元ポイントに保存します。'))return;try{if(app.engine){await makeSnapshot('新規大会作成前','before-new-tournament');await saveQueue;}await persistence.clearCurrent();location.reload();}catch(e){notify(e.message,'error');}};
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+
+$('dataProtectionBtn').onclick=()=>{ window.__viewBeforeBackup=currentView==='backup'?'dashboard':currentView; showView('backup'); updateChrome(); };
+$('backFromBackupBtn').onclick=()=>{ const target=window.__viewBeforeBackup || (app.engine?'dashboard':'setup'); showView(target); updateChrome(); };
+$('saveNowBtn').onclick=async()=>{const rec=await autosave('manual-save'); if(rec) notify('現在の大会データを保存しました。');};
+$('downloadBackupBtn').onclick=async()=>{try{await autosave('before-json-export');downloadJsonBackup();notify('JSONバックアップを作成しました。');}catch(e){notify(e.message,'error');}};
+$('refreshSnapshotsBtn').onclick=()=>renderBackup();
+$('importBackupBtn').onclick=async()=>{
+  const file=$('backupFileInput').files?.[0]; if(!file) return notify('復元するJSONファイルを選択してください。','warn');
+  if(!confirm('選択したバックアップから復元しますか？\n現在の大会状態は復元ポイントに保存します。')) return;
+  try{
+    const backup=parseBackupText(await file.text());
+    if(app.engine) await makeSnapshot('JSON復元直前','before-json-import');
+    app.restoreState(backup);
+    selectedPairingRound=app.currentRound?.number??app.latestRound?.number??null; selectedResultRound=selectedPairingRound; pairingQuery=''; unreportedOnly=false;
+    await autosave('json-import'); updateChrome(); notify('JSONバックアップから復元しました。');
+    restoreVisibleView();
+  }catch(e){notify(e.message,'error');}
+};
+
+async function bootstrap(){
+  $('tDate').value=new Date().toISOString().slice(0,10);
+  try{
+    await persistence.init();
+    $('storageModeText').textContent=storageModeLabel();
+    const saved=await persistence.loadCurrent();
+    if(saved?.state){
+      app.restoreState(saved.state); lastSavedAt=saved.savedAt??saved.state.savedAt??null; setSaveStatus('ok');
+      restoreVisibleView();
+      notify(`前回の大会データを復元しました（${formatSavedTime(lastSavedAt)}）。`);
+    } else { setSaveStatus('ok','保存待機'); showView('setup'); updateChrome(); }
+  }catch(e){ setSaveStatus('error'); showView('setup'); notify(`自動保存の初期化に失敗しました：${e.message}`,'error'); }
+  registerOfflineSupport();
+}
+bootstrap();
+
+</script>
+<script src="shared-roster.js"></script>
+<script src="swiss-roster-bridge.js"></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "ガンスリンガー運営アプリ",
+  "short_name": "ガンスリンガー",
+  "description": "子どもの大会運営向けガンスリンガー形式の静的Webアプリです。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#eef6f3",
+  "theme_color": "#0b766d",
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "name": "たまぽけ 大会デー Swiss Manager",
+  "short_name": "午前スイス",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5fb",
+  "theme_color": "#4656c9"
+}

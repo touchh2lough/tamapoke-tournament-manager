@@ -1,0 +1,354 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>ガンスリンガー管理Pro v103</title>
+    <meta name="theme-color" content="#0b766d">
+    <meta name="apple-mobile-web-app-title" content="ガンスリンガー">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="assets/icon-192.png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+    <header class="app-shell-header" aria-label="アプリの現在状態">
+        <div class="app-brand">
+            <div class="app-brand-mark">G</div>
+            <div>
+                <div class="app-brand-title">ガンスリンガー運営</div>
+                <div class="app-brand-subtitle">大会進行ダッシュボード</div>
+            </div>
+        </div>
+        <div class="app-status-panel">
+            <span class="app-status-dot"></span>
+            <span>端末内保存</span>
+        </div>
+    </header>
+
+    <!-- 1. ホーム＋案内（統合） -->
+    <section id="view-home" class="view-section container active">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 class="page-title" style="margin:0;">⚔️ 案内</h2>
+            <span id="home-tournament-badge" style="background:var(--dark);color:white;border-radius:20px;padding:6px 14px;font-size:13px;font-weight:bold;max-width:55%;text-align:right;word-break:break-all;"></span>
+        </div>
+        <!-- 初回ガイド -->
+        <div id="first-guide-area"></div>
+        <!-- 状況バナー -->
+        <div id="countdown-area"></div>
+        <div id="final-suggest-area"></div>
+        <!-- 大会概況カード -->
+        <div id="home-stats" class="card" style="padding:12px 16px;margin-bottom:10px;"></div>
+        <!-- マッチング案内エリア -->
+        <div style="display:flex; gap:10px; margin-bottom:14px;">
+            <button class="btn btn-dark" style="flex:1; padding:12px; font-size:16px;" onclick="refreshProposals()">♻️ 更新</button>
+            <button class="btn btn-success" id="btn-batch-start" style="flex:2; padding:12px; font-size:18px; display:none;" onclick="startBatchMatches()">⚡ 全員一括案内</button>
+        </div>
+        <div id="proposal-area"></div>
+        <div id="manual-bar" class="card" style="display:none; background: var(--warning); text-align: center; border: 3px solid #ffc107;">
+            <div style="font-weight:bold; margin-bottom:10px;">手動マッチ中： <span id="sel-count">0</span>/2人 選択中</div>
+            <div id="manual-table-label" style="display:none;font-size:16px;font-weight:900;margin:-2px 0 10px;color:#333;"></div>
+            <button class="btn btn-dark" id="manual-start-btn" onclick="executeManualMatch()">対戦開始</button>
+            <button class="btn btn-outline" style="border:none;" onclick="clearManualSelection()">解除</button>
+        </div>
+        <div class="list-header">🟢 待機中リスト</div>
+        <div id="waiting-list" class="card" style="padding:0;"></div>
+        <div class="list-header">💤 休憩中</div>
+        <div id="resting-list" class="card" style="padding:0;"></div>
+    </section>
+
+    <!-- 2. 結果入力（旧ビューをそのまま維持） -->
+    <section id="view-matchmaking" class="view-section container">
+        <h2 class="page-title">📝 対戦結果入力</h2>
+        <div id="active-matches"></div>
+    </section>
+
+    <!-- 3. 対戦結果・順位タブ（旧ホームログ＋旧順位を統合） -->
+    <section id="view-results" class="view-section container">
+        <h2 class="page-title">🏆 結果・順位</h2>
+        <div class="card" style="padding:14px 16px;margin-bottom:12px;">
+            <label style="font-size:13px;font-weight:bold;color:#66716f;display:block;margin-bottom:6px;">投稿タイトル</label>
+            <input type="text" id="post-title-input" placeholder="例：6月ガンスリンガー結果"
+                oninput="savePostTitle()"
+                style="width:100%;padding:12px;border-radius:8px;border:2px solid #ddd;font-size:16px;font-weight:bold;">
+        </div>
+        <!-- 順位対象の切り替え（今回タブのみ表示） -->
+        <div id="rank-target-toggle-bar" style="display:flex;gap:6px;margin-bottom:10px;">
+            <button id="rtb-student" onclick="setRankTarget('student')"
+                style="flex:1;padding:8px;border-radius:8px;border:2px solid var(--primary);background:var(--primary);color:white;font-size:13px;font-weight:bold;cursor:pointer;">🎒 子供のみ</button>
+            <button id="rtb-all" onclick="setRankTarget('all')"
+                style="flex:1;padding:8px;border-radius:8px;border:2px solid #ddd;background:white;color:#888;font-size:13px;font-weight:bold;cursor:pointer;">👥 大人の位置も表示</button>
+        </div>
+        <div class="card rank-card" style="padding:0; overflow-x: auto;">
+            <table class="rank-table">
+                <thead id="ranking-head"></thead>
+                <tbody id="ranking-body"></tbody>
+            </table>
+        </div>
+        <div id="tournament-history-panel" style="display:none;"></div>
+        <div style="margin-top:10px;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn btn-success" style="padding:12px 20px;width:auto;" onclick="copyRank()">📋 投稿用コピー</button>
+            <button class="btn btn-dark" style="padding:12px 20px;width:auto;" onclick="downloadNetlifyZip()">🌐 Netlify用ZIP</button>
+        </div>
+        <div id="netlify-publish-panel" class="card" style="display:none;padding:14px 16px;margin-top:10px;"></div>
+        <div class="card" style="padding:14px 16px;margin-top:10px;">
+            <div style="font-size:13px;font-weight:bold;color:#66716f;margin-bottom:10px;">🌐 Netlify表彰状</div>
+            <label style="font-size:12px;font-weight:bold;color:#66716f;display:block;margin-bottom:6px;">イベント名</label>
+            <input type="text" id="award-event-input" placeholder="例：第1回 ガンスリンガー大会"
+                oninput="saveAwardMeta()"
+                style="width:100%;padding:12px;border-radius:8px;border:2px solid #ddd;font-size:16px;font-weight:bold;">
+            <label style="font-size:12px;font-weight:bold;color:#66716f;display:block;margin:12px 0 6px;">主催名</label>
+            <input type="text" id="award-organizer-input" placeholder="例：大会運営"
+                oninput="saveAwardMeta()"
+                style="width:100%;padding:12px;border-radius:8px;border:2px solid #ddd;font-size:16px;font-weight:bold;">
+            <div style="font-size:11px;color:#9aa7a3;margin-top:6px;">未入力の場合は「第○回 ガンスリンガー大会」「大会運営」を使います。</div>
+        </div>
+        <!-- 直近の対戦ログ -->
+        <div class="list-header" style="margin-top:20px;">🕐 直近の対戦</div>
+        <div id="home-recent-log" class="card" style="padding:0;"></div>
+    </section>
+
+    <!-- 4. 設定 -->
+    <section id="view-settings" class="view-section container">
+        <h2 class="page-title">⚙️ 設定</h2>
+
+        <!-- 参加者管理 -->
+        <div class="card">
+            <h3 style="margin-top:0;font-size:16px;color:var(--gray);">👥 参加者登録</h3>
+            <input type="text" id="p-name" placeholder="名前を入力" style="width:100%; padding:18px; margin-bottom:12px; border-radius:12px; border:2px solid #ddd; font-size:22px;">
+            <div style="font-size:12px;color:#999;margin-bottom:6px;">🏷️ 家族タグ（同じタグ同士はマッチしません）</div>
+            <div class="tag-selector" id="reg-tag-selector"></div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+                <button class="btn btn-primary" onclick="addPlayer('student')">🎒 子供登録</button>
+                <button class="btn btn-dark" onclick="addPlayer('adult')">👤 大人登録</button>
+            </div>
+            <hr style="margin:16px 0; border:none; border-top:1px dashed #ddd;">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                <button class="btn btn-primary" style="font-size:15px;padding:12px;" onclick="document.getElementById('csv-full').click()">📥 引き継ぎ登録</button>
+                <button class="btn btn-outline" style="font-size:15px;padding:12px;" onclick="downloadCsv()">📤 引き継ぎ保存</button>
+            </div>
+            <input type="file" id="csv-full" accept=".csv,text/csv" style="display:none" onchange="handleCsv(event, true)">
+            <div style="font-size:12px;color:#9aa7a3;line-height:1.6;margin-top:6px;">
+                前回保存したCSVから参加者を登録します。名前・区分・家族タグを引き継ぎ、内部記録として通算勝敗・試合数・最大連勝も保持します。順位表には出しません。
+            </div>
+            <!-- 参加者リスト -->
+            <div id="settings-player-list" style="margin-top:14px;"></div>
+        </div>
+
+        <!-- ★ 大会ルール設定（新設・メイン） -->
+        <div class="card">
+            <h3 style="margin-top:0;font-size:16px;color:var(--gray);">🏆 大会ルール設定</h3>
+
+            <!-- 順位の対象 -->
+            <div style="background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:14px;">
+                <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:10px;">👥 順位をつける対象</div>
+                <div style="display:flex;gap:8px;">
+                    <button id="rank-target-student" onclick="setRankTarget('student')" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--primary);background:var(--primary);color:white;font-size:13px;font-weight:bold;cursor:pointer;">🎒 子供のみ</button>
+                    <button id="rank-target-all"     onclick="setRankTarget('all')"     style="flex:1;padding:10px;border-radius:10px;border:2px solid #ddd;background:white;color:#888;font-size:13px;font-weight:bold;cursor:pointer;">全員（大人も）</button>
+                </div>
+                <div style="font-size:12px;color:#aaa;margin-top:6px;">「全員」にすると大人も順位表に表示されます。大人だけの大会や、大人も順位対象にしたい運用はここで対応できます。</div>
+            </div>
+
+            <!-- 順位決定の基準 -->
+            <div style="background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:14px;">
+                <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:10px;">📊 順位の決め方（優先順位）</div>
+                <div style="font-size:12px;color:#888;margin-bottom:8px;">上から順に並んでいます。使用しない基準はOFFにできます。</div>
+                <div id="rank-criteria-list">
+                    <!-- JS で動的生成 -->
+                </div>
+                <div style="font-size:11px;color:#aaa;margin-top:6px;">※ 勝利数は必ずONです。同率の場合は次の基準で比べます</div>
+            </div>
+
+            <!-- 再戦ルール -->
+            <div style="background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:14px;">
+                <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:10px;">🔁 再戦ルール</div>
+                <div style="display:flex;gap:8px;">
+                    <button id="rematch-off" onclick="setRematch(false)" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--primary);background:var(--primary);color:white;font-size:13px;font-weight:bold;cursor:pointer;">全員と当たるまで再戦なし</button>
+                    <button id="rematch-on"  onclick="setRematch(true)"  style="flex:1;padding:10px;border-radius:10px;border:2px solid #ddd;background:white;color:#888;font-size:13px;font-weight:bold;cursor:pointer;">再戦あり（常に許可）</button>
+                </div>
+            </div>
+
+            <!-- 最強決定戦提案しきい値 -->
+            <div style="background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:14px;">
+                <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:10px;">⚡ 最強決定戦を提案する最低試合数</div>
+                <div style="display:flex;gap:8px;">
+                    <button id="final-thresh-4" onclick="setFinalThresh(4)" style="flex:1;padding:10px;border-radius:10px;border:2px solid var(--primary);background:var(--primary);color:white;font-size:13px;font-weight:bold;cursor:pointer;">半日（4戦〜）</button>
+                    <button id="final-thresh-7" onclick="setFinalThresh(7)" style="flex:1;padding:10px;border-radius:10px;border:2px solid #ddd;background:white;color:#888;font-size:13px;font-weight:bold;cursor:pointer;">1日（7戦〜）</button>
+                    <button id="final-thresh-99" onclick="setFinalThresh(99)" style="flex:1;padding:10px;border-radius:10px;border:2px solid #ddd;background:white;color:#888;font-size:13px;font-weight:bold;cursor:pointer;">提案しない</button>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:4px;" onclick="saveMatchingSettings()">保存</button>
+        </div>
+
+        <!-- 詳細マッチングルール（上級者向け・折りたたみ） -->
+        <div class="card" id="card-advanced-matching">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                <h3 style="margin:0;font-size:16px;color:var(--gray);">🔧 詳細マッチング調整</h3>
+                <button onclick="toggleAdvancedMatching()" id="btn-toggle-advanced" style="background:none;border:1px solid #ddd;border-radius:8px;padding:6px 12px;font-size:12px;color:#888;cursor:pointer;">▼ 展開</button>
+            </div>
+            <div style="font-size:12px;color:#aaa;margin-bottom:4px;">強さ重視・平準化の強弱を細かく調整できます（上級者向け）</div>
+
+            <div id="advanced-matching-body" style="display:none;">
+
+                <!-- 大人・子供優先度 -->
+                <div style="background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:12px;">
+                    <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:8px;">👤 大人をどれだけ後回しにするか</div>
+                    <div style="display:flex;gap:8px;margin-bottom:6px;">
+                        <button id="ap-low"  onclick="setAdultPenaltyPreset('low')"  style="flex:1;padding:8px;border-radius:8px;border:2px solid #ddd;background:white;color:#888;font-size:12px;font-weight:bold;cursor:pointer;">弱め</button>
+                        <button id="ap-mid"  onclick="setAdultPenaltyPreset('mid')"  style="flex:1;padding:8px;border-radius:8px;border:2px solid #ddd;background:white;color:#888;font-size:12px;font-weight:bold;cursor:pointer;">標準</button>
+                        <button id="ap-high" onclick="setAdultPenaltyPreset('high')" style="flex:1;padding:8px;border-radius:8px;border:2px solid #ddd;background:white;color:#888;font-size:12px;font-weight:bold;cursor:pointer;">強め（原則最後）</button>
+                        <button id="ap-off"  onclick="setAdultPenaltyPreset('off')"  style="flex:1;padding:8px;border-radius:8px;border:2px solid #ddd;background:white;color:#888;font-size:12px;font-weight:bold;cursor:pointer;">区別なし</button>
+                    </div>
+                    <div id="ap-desc" style="font-size:11px;color:#aaa;"></div>
+                </div>
+                <!-- 卓設定 -->
+                <div style="background:#f8f9fa;border-radius:12px;padding:14px;margin-bottom:12px;">
+                    <div style="font-size:13px;font-weight:bold;color:#555;margin-bottom:8px;">🪑 卓の設定</div>
+                    <label style="display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px;font-weight:bold;color:#555;cursor:pointer;">
+                        <input type="checkbox" id="use-tables-input" onchange="syncTableGuidanceInput()" style="width:20px;height:20px;">
+                        卓番号を使って案内する
+                    </label>
+                    <div style="margin-bottom:10px;">
+                        <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">卓数上限（0=制限なし）</label>
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <input type="number" id="max-tables-input" min="0" max="20" value="0"
+                                style="width:70px;padding:8px;border-radius:8px;border:2px solid #ddd;font-size:18px;font-weight:bold;">
+                            <span style="font-size:13px;color:#888;">卓</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label style="font-size:12px;color:#666;display:block;margin-bottom:4px;">卓名（カンマ区切り）</label>
+                        <input type="text" id="table-names-input" placeholder="例：赤卓,青卓,黄卓" style="width:100%;padding:10px;border-radius:8px;border:2px solid #ddd;font-size:14px;">
+                        <div style="font-size:11px;color:#aaa;margin-top:3px;">空欄の場合は①②③と表示</div>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="saveAdvancedSettings()">🔧 詳細設定を保存</button>
+                <button class="btn btn-outline" style="font-size:14px;margin-top:6px;" onclick="resetAdvancedSettings()">↩️ デフォルトに戻す</button>
+            </div>
+        </div>
+
+        <!-- 表示設定 -->
+        <div class="card">
+            <h3 style="margin-top:0;font-size:16px;color:var(--gray);">🖥️ 表示設定</h3>
+            <div style="margin-bottom:8px;">
+                <label style="font-size:14px;color:#666;display:block;margin-bottom:6px;">参加者登録時のデフォルトタグ</label>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <select id="default-tag-input" style="padding:10px;border-radius:10px;border:2px solid #ddd;font-size:18px;font-weight:bold;"></select>
+                    <span style="font-size:14px;color:#888;">を初期選択</span>
+                </div>
+            </div>
+            <button class="btn btn-primary" style="margin-top:12px;" onclick="saveDisplaySettings()">保存</button>
+        </div>
+
+        <!-- 大会管理 -->
+        <div class="card">
+            <h3 style="margin-top:0;font-size:16px;color:var(--gray);">🏁 大会管理</h3>
+            <button class="btn btn-danger" style="opacity:0.9;" onclick="resetCurrentEvent()">次の大会へ（今回をクリア）</button>
+            <div style="font-size:12px;color:#9aa7a3;line-height:1.6;">参加者・対戦結果・順位をクリアします。通算や引継ぎCSVは使いません。</div>
+        </div>
+
+        <!-- データ移行 -->
+        <div class="card">
+            <h3 style="margin-top:0;font-size:16px;color:var(--gray);">📦 大会データ移行</h3>
+            <div style="font-size:12px;color:#9aa7a3;line-height:1.6;margin-bottom:12px;">
+                スマホで行った大会データをPCやCodexへ渡すためのJSONです。公開用ページ作成にも使えます。バックアップJSONそのものは公開しないでください。
+            </div>
+            <button class="btn btn-primary" onclick="downloadBackupJson()">📤 大会データJSONを書き出し</button>
+            <button class="btn btn-outline" onclick="document.getElementById('backup-json-input').click()">📥 大会データを読み込み</button>
+            <input type="file" id="backup-json-input" accept=".json,application/json" style="display:none" onchange="restoreBackupJson(event)">
+            <details style="margin-top:10px;">
+                <summary style="cursor:pointer;font-size:13px;font-weight:bold;color:var(--primary);">ファイル移動が難しい時のコピー方式</summary>
+                <textarea id="backup-textarea" placeholder="ここにバックアップ文字列が表示されます / 読み込み時はここへ貼り付けます"
+                    style="width:100%;min-height:110px;margin-top:8px;padding:10px;border:1px solid var(--line-soft);border-radius:8px;font-size:12px;"></textarea>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+                    <button class="btn btn-primary" style="font-size:13px;padding:10px;" onclick="copyBackupText()">コピー作成</button>
+                    <button class="btn btn-outline" style="font-size:13px;padding:10px;" onclick="restoreBackupText()">貼り付けから復元</button>
+                </div>
+            </details>
+        </div>
+
+        <!-- 対戦履歴ログ -->
+        <div class="card" style="padding:0;">
+            <div style="padding:16px 18px 10px;font-size:15px;font-weight:bold;color:var(--gray);">📋 対戦履歴ログ</div>
+            <div id="history-log" style=""></div>
+        </div>
+
+        <!-- 危険ゾーン -->
+        <div class="card" style="border:1px solid #fee2e2;">
+            <h3 style="margin-top:0;font-size:14px;color:var(--danger);">⚠️ 危険ゾーン</h3>
+            <button class="btn btn-danger" style="opacity:0.7;" onclick="resetData()">全データをリセット</button>
+        </div>
+    </section>
+
+    <!-- オーバーレイ: 編集 -->
+    <div id="edit-overlay" class="overlay">
+        <div class="card" style="width:100%; max-width:550px; text-align:left;">
+            <h2>情報を修正</h2>
+            <input type="text" id="edit-p-name" style="width:100%; padding:18px; margin-bottom:16px; border-radius:12px; border:2px solid #ddd; font-size:24px;">
+            <div style="margin-bottom:16px;">
+                <div style="font-size:13px;color:#888;margin-bottom:8px;">種別</div>
+                <div style="display:flex;gap:10px;">
+                    <button id="edit-type-student" onclick="setEditType('student')" style="flex:1;padding:12px;border-radius:10px;border:2px solid var(--primary);background:var(--primary);color:white;font-size:16px;font-weight:bold;cursor:pointer;">🎒 子供</button>
+                    <button id="edit-type-adult"   onclick="setEditType('adult')"   style="flex:1;padding:12px;border-radius:10px;border:2px solid #ddd;background:white;color:#888;font-size:16px;font-weight:bold;cursor:pointer;">👤 大人</button>
+                </div>
+            </div>
+            <div style="font-size:13px;color:#888;margin-bottom:6px;">🏷️ 家族タグ</div>
+            <div class="tag-selector" id="edit-tag-selector"></div>
+            <button class="btn btn-primary" onclick="commitEdit()">保存</button>
+            <button class="btn btn-outline" onclick="closeEdit()">戻る</button>
+            <button class="btn btn-danger" style="margin-top:30px;" onclick="deletePlayer()">削除</button>
+        </div>
+    </div>
+
+    <!-- オーバーレイ: 個人戦績 -->
+    <div id="player-detail-overlay" class="overlay" style="background:#f4f6fb; align-items:stretch; justify-content:flex-start; padding:0; overflow-y:auto;">
+        <div style="background:white; padding:16px 16px 10px; box-shadow:0 2px 8px rgba(0,0,0,0.08); position:sticky; top:0; z-index:10; display:flex; align-items:center; gap:12px;">
+            <button onclick="closePlayerDetail()" style="background:none;border:none;font-size:26px;cursor:pointer;padding:4px 8px;">←</button>
+            <div style="flex:1;">
+                <div id="detail-name" style="font-size:22px;font-weight:900;"></div>
+                <div id="detail-summary" style="font-size:13px;color:#888;margin-top:2px;"></div>
+            </div>
+            <button id="copy-detail-btn" onclick="copyPlayerDetail()" style="background:var(--primary);color:white;border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:bold;cursor:pointer;white-space:nowrap;">📋 コピー</button>
+        </div>
+        <div id="detail-list" style="padding:16px;max-width:600px;margin:0 auto;width:100%;"></div>
+    </div>
+
+    <!-- オーバーレイ: 同名確認モーダル -->
+    <div id="dup-modal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px;">
+        <div style="background:white;border-radius:20px;padding:28px 24px;max-width:420px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.25);">
+            <div id="dup-modal-title" style="font-size:20px;font-weight:900;margin-bottom:14px;"></div>
+            <div id="dup-modal-body" style="font-size:16px;line-height:1.7;color:#444;margin-bottom:24px;"></div>
+            <button id="dup-modal-confirm" class="btn btn-primary" style="margin-bottom:10px;"></button>
+            <button id="dup-modal-cancel"  class="btn btn-outline" style="margin-bottom:0;"></button>
+        </div>
+    </div>
+
+    <!-- オーバーレイ: 投稿文 -->
+    <div id="share-text-modal" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.55);z-index:3000;display:none;align-items:center;justify-content:center;padding:16px;">
+        <div style="background:white;border-radius:16px;padding:18px;max-width:560px;width:100%;box-shadow:0 8px 40px rgba(0,0,0,0.25);">
+            <div style="font-size:18px;font-weight:900;margin-bottom:8px;">投稿用テキスト</div>
+            <div id="share-copy-status" style="font-size:12px;color:#888;margin-bottom:8px;">必要なら下のテキストを長押し/選択してコピーしてください。</div>
+            <textarea id="share-textarea" readonly style="width:100%;min-height:220px;padding:12px;border:2px solid #dbe6e1;border-radius:10px;font-size:15px;line-height:1.5;"></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;">
+                <button class="btn btn-primary" style="font-size:15px;padding:12px;" onclick="selectShareText()">全文選択</button>
+                <button class="btn btn-outline" style="font-size:15px;padding:12px;" onclick="closeShareTextModal()">閉じる</button>
+            </div>
+        </div>
+    </div>
+
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="showView('view-home'); return false;"><i>⚔️</i>案内</a>
+        <a href="#" class="nav-item" onclick="showView('view-matchmaking'); return false;"><i>📝</i>結果入力</a>
+        <a href="#" class="nav-item" onclick="showView('view-results'); return false;"><i>🏆</i>結果・順位</a>
+        <a href="#" class="nav-item" onclick="showView('view-settings'); return false;"><i>⚙️</i>設定</a>
+        <a href="#" class="nav-item swiss-mode-nav" onclick="openSwissMode(); return false;"><i>♟️</i>スイス</a>
+    </nav>
+<script src="../shared-roster.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
+
